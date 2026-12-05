@@ -77,7 +77,7 @@ def build_musicnn_provenance(
 ) -> dict[str, object]:
     """Build a run record; verification flags intentionally remain false."""
     if not re.fullmatch(r"[0-9a-fA-F]{40,64}", integration_commit_sha):
-        raise ValueError("integration_commit_sha must be a 40- or 64-character hex SHA")
+        raise ValueError("integration commit SHA must be a 40- or 64-character hex value")
     frontend = dict(preprocessing)
     # Validate canonical serialization before recording the configuration.
     frontend_sha = _canonical_sha256(frontend)
