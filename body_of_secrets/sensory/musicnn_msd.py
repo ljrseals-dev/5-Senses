@@ -11,7 +11,7 @@ from typing import Any
 
 try:
     import torch
-    import torch.nn as nn
+    from torch import nn
     import torch.nn.functional as F
 except ImportError as exc:  # pragma: no cover
     raise ImportError(
