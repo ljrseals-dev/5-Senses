@@ -7,8 +7,8 @@ training pipeline; see docs/EARS_MSD_CHECKPOINT.md.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
 import math
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import librosa
