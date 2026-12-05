@@ -238,7 +238,7 @@ def archive_musicnn_analysis(
         if not isinstance(hash_value, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", hash_value):
             raise ValueError(f"provenance must contain a valid {hash_name}")
     if not isinstance(provenance.get("preprocessing"), Mapping):
-        raise ValueError("provenance must include the resolved preprocessing configuration")
+        raise TypeError("provenance preprocessing configuration must be a mapping")
     if provenance.get("truth_status") != "UNKNOWN":
         raise ValueError("MusicNN archive records must remain UNKNOWN")
     for flag in (
