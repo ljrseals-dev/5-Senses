@@ -33,8 +33,8 @@ def test_manifest_rejects_embedded_source_code(tmp_path):
         load_manifest(path)
 
 
-def test_archive_import_is_provenance_bound_and_repeatable(tmp_path):
-    with Archive(tmp_path / "archive.db") as archive:
+def test_archive_import_is_provenance_bound_and_repeatable(tmp_path, clean_scanner):
+    with Archive(tmp_path / "archive.db", scanner=clean_scanner) as archive:
         first = import_manifest(archive, MANIFEST)
         second = import_manifest(archive, MANIFEST)
         assert first == second
