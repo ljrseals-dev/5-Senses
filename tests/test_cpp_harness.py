@@ -115,11 +115,17 @@ def test_fixture_reproduces_expected_compiler_or_sanitizer_result(fixture_id, ex
             assert [run["outcome"] for run in result["runs"]] == ["CLEAN", "CLEAN"]
 
 
-def test_verify_cpp_cli_archives_the_compiler_evidence(tmp_path):
+def test_verify_cpp_cli_archives_the_compiler_evidence(tmp_path, clean_scanner, monkeypatch):
     if not shutil.which(COMPILER):
         pytest.skip("g++ is not installed")
-    from body_of_secrets.archive import Archive
-    from body_of_secrets.interface.cli import main
+    from body_of_secrets.archive import Archive as ArchiveClass
+    from body_of_secrets.interface import cli as cli_module
+
+    def test_archive(*args, **kwargs):
+        return ArchiveClass(*args, scanner=clean_scanner, **kwargs)
+
+    monkeypatch.setattr(cli_module, "Archive", test_archive)
+    main = cli_module.main
 
     db_path = tmp_path / "verification.db"
     exit_code = main([
@@ -130,7 +136,7 @@ def test_verify_cpp_cli_archives_the_compiler_evidence(tmp_path):
         "--manifest", str(MANIFEST),
     ])
     assert exit_code == 0
-    with Archive(db_path) as archive:
+    with Archive(db_path, scanner=clean_scanner) as archive:
         assert archive.count() == 1
         hits = archive.search("cpp.clean.unique-ptr-transfer.v1", limit=5)
         assert hits
