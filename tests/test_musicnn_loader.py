@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import pytest
 
+
 @pytest.fixture
 def musicnn_modules():
     torch = pytest.importorskip("torch")
@@ -62,7 +63,7 @@ def test_half_loader_keeps_batch_norm_fp32_and_is_deterministic(tmp_path, musicn
 
 
 def test_loader_requires_state_dict(tmp_path, musicnn_modules):
-    torch, MusicnnMSD, load_msd_musicnn = musicnn_modules
+    torch, _, load_msd_musicnn = musicnn_modules
     checkpoint = tmp_path / "invalid.pt"
     torch.save(["not", "a state dict"], checkpoint)
     with pytest.raises(TypeError, match="state-dict"):
