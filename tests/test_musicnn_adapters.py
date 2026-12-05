@@ -19,8 +19,6 @@ from body_of_secrets.sensory.musicnn_adapters import (  # noqa: E402
     train_mlp_from_confirmed_tags,
     train_ngram_from_confirmed_tags,
 )
-from body_of_secrets.sensory.musicnn_frontend import preprocessing_record  # noqa: E402
-from body_of_secrets.sensory.musicnn_msd import MusicnnMSD, load_msd_musicnn  # noqa: E402
 from body_of_secrets.sensory.musicnn_provenance import build_musicnn_provenance  # noqa: E402
 
 
