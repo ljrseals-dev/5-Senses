@@ -26,6 +26,6 @@ jobs:
         run: python -m pytest -q
       - name: Lint changed MusicNN files
         run: |
-          ruff check body_of_secrets/sensory/musicnn_msd.py \
+          ruff check --extend-select E402 body_of_secrets/sensory/musicnn_msd.py \
             body_of_secrets/sensory/musicnn_frontend.py \
             tests/test_musicnn_loader.py tests/test_musicnn_frontend.py
