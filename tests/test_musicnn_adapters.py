@@ -21,7 +21,6 @@ from body_of_secrets.sensory.musicnn_adapters import (
 )
 from body_of_secrets.sensory.musicnn_frontend import preprocessing_record
 from body_of_secrets.sensory.musicnn_msd import MusicnnMSD, load_msd_musicnn
-from body_of_secrets.sensory.musicnn_provenance import build_musicnn_provenance
 
 
 class FixedLogitModel(torch.nn.Module):
