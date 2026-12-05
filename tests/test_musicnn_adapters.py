@@ -10,6 +10,8 @@ from body_of_secrets.expert import ExpertSystem  # noqa: E402
 from body_of_secrets.language import NGramModel  # noqa: E402
 from body_of_secrets.neural import MLP, HopfieldNetwork  # noqa: E402
 from body_of_secrets.sensory.msd_tags import MSD_TAGS  # noqa: E402
+from body_of_secrets.sensory.musicnn_frontend import preprocessing_record  # noqa: E402
+from body_of_secrets.sensory.musicnn_msd import MusicnnMSD, load_msd_musicnn  # noqa: E402
 from body_of_secrets.sensory.musicnn_adapters import (  # noqa: E402
     archive_musicnn_analysis,
     confirmed_hopfield_pattern,
