@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from body_of_secrets.archive import Archive
     from body_of_secrets.expert import ExpertSystem
     from body_of_secrets.language import NGramModel
-    from body_of_secrets.neural import HopfieldNetwork, MLP
+    from body_of_secrets.neural import MLP
 
 
 @dataclass(frozen=True)
