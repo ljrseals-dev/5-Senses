@@ -136,7 +136,7 @@ def test_verify_cpp_cli_archives_the_compiler_evidence(tmp_path, clean_scanner, 
         "--manifest", str(MANIFEST),
     ])
     assert exit_code == 0
-    with Archive(db_path, scanner=clean_scanner) as archive:
+    with ArchiveClass(db_path, scanner=clean_scanner) as archive:
         assert archive.count() == 1
         hits = archive.search("cpp.clean.unique-ptr-transfer.v1", limit=5)
         assert hits
