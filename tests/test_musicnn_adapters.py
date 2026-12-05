@@ -8,11 +8,8 @@ torch = pytest.importorskip("torch")
 from body_of_secrets.archive import Archive
 from body_of_secrets.expert import ExpertSystem
 from body_of_secrets.language import NGramModel
-from body_of_secrets.neural import HopfieldNetwork, MLP
+from body_of_secrets.neural import MLP, HopfieldNetwork
 from body_of_secrets.sensory.msd_tags import MSD_TAGS
-from body_of_secrets.sensory.musicnn_frontend import preprocessing_record
-from body_of_secrets.sensory.musicnn_msd import MusicnnMSD, load_msd_musicnn
-from body_of_secrets.sensory.musicnn_provenance import build_musicnn_provenance
 from body_of_secrets.sensory.musicnn_adapters import (
     archive_musicnn_analysis,
     confirmed_hopfield_pattern,
@@ -22,6 +19,9 @@ from body_of_secrets.sensory.musicnn_adapters import (
     train_mlp_from_confirmed_tags,
     train_ngram_from_confirmed_tags,
 )
+from body_of_secrets.sensory.musicnn_frontend import preprocessing_record
+from body_of_secrets.sensory.musicnn_msd import MusicnnMSD, load_msd_musicnn
+from body_of_secrets.sensory.musicnn_provenance import build_musicnn_provenance
 
 
 class FixedLogitModel(torch.nn.Module):
