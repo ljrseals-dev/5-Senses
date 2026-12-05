@@ -50,7 +50,7 @@ def test_half_loader_keeps_batch_norm_fp32_and_is_deterministic(tmp_path, musicn
     checkpoint = tmp_path / "synthetic.pt"
     make_checkpoint(checkpoint, torch, MusicnnMSD)
     model = load_msd_musicnn(checkpoint, half=True)
-    assert_batch_norm_fp32(model)
+    assert_batch_norm_fp32(model, torch)
 
     sample = torch.zeros((1, 187, 96), dtype=torch.float16)
     with torch.inference_mode():
