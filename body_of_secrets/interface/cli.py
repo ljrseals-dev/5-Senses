@@ -10,13 +10,15 @@ from pathlib import Path
 from body_of_secrets import __version__
 from body_of_secrets.archive import Archive
 from body_of_secrets.brain import Engine
-from body_of_secrets.cpp_debug import analyze_cpp_file, report_json
 from body_of_secrets.cpp_corpus import import_manifest, load_manifest
+from body_of_secrets.cpp_debug import analyze_cpp_file, report_json
 from body_of_secrets.cpp_harness import run_fixture
 from body_of_secrets.expert import build_default_expert
 from body_of_secrets.language import NGramModel
 from body_of_secrets.memory import Memory
+from body_of_secrets.music.cli import main as music_main
 from body_of_secrets.neural import demo_hopfield, demo_xor
+from body_of_secrets.scouting.cleaning import clean_directory
 
 
 def _cmd_ask(args: argparse.Namespace) -> int:
@@ -78,6 +80,30 @@ def _cmd_import(args: argparse.Namespace) -> int:
         return 1
     print(f"Archive now contains {archive.count()} document(s).")
     archive.close()
+    return 0
+
+
+def _cmd_clean(args: argparse.Namespace) -> int:
+    results = clean_directory(
+        args.source_dir,
+        args.output_dir,
+        review_dir=args.review_dir,
+        iterations=args.iterations,
+        max_file_bytes=args.max_file_bytes,
+        apply_em_corrections=args.apply_em_corrections,
+    )
+    accepted = sum(
+        1 for result in results for edit in result.edits
+        if edit.get("kind") == "em_ocr_correction"
+    )
+    reviews = sum(
+        1 for result in results for proposal in result.proposals
+        if proposal.action == "REVIEW"
+    )
+    print(f"Cleaned {len(results)} text file(s).")
+    print(f"High-confidence EM corrections: {accepted}")
+    print(f"Review proposals: {reviews}")
+    print(f"Manifest: {Path(args.output_dir) / 'cleaning_manifest.json'}")
     return 0
 
 
@@ -144,7 +170,6 @@ def _cmd_neural(args: argparse.Namespace) -> int:
         print("Unknown demo. Choose: hopfield | mlp")
         return 1
     return 0
-
 
 
 def _cmd_debug_cpp(args: argparse.Namespace) -> int:
@@ -265,6 +290,10 @@ def _cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_music(args: argparse.Namespace) -> int:
+    return music_main(args.music_args)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="body-of-secrets",
@@ -289,6 +318,17 @@ def main(argv: list[str] | None = None) -> int:
     p_imp.add_argument("--source", default=None)
     p_imp.set_defaults(func=_cmd_import)
 
+    p_clean = sub.add_parser("clean", help="Conservatively clean a text corpus into a new directory")
+    p_clean.add_argument("source_dir", help="Immutable raw text corpus directory")
+    p_clean.add_argument("output_dir", help="New cleaned output directory")
+    p_clean.add_argument("--review-dir", default=None, help="Optional JSONL review queue directory")
+    p_clean.add_argument("--iterations", type=int, default=12, help="Corpus-local EM iterations")
+    p_clean.add_argument("--max-file-bytes", type=int, default=25 * 1024 * 1024,
+                         help="Reject larger individual files before processing")
+    p_clean.add_argument("--apply-em-corrections", action="store_true",
+                         help="Apply high-confidence EM proposals (review-only by default)")
+    p_clean.set_defaults(func=_cmd_clean)
+
     p_search = sub.add_parser("search", help="BM25 search over the Archive")
     p_search.add_argument("query")
     p_search.add_argument("-n", "--limit", type=int, default=5)
@@ -303,7 +343,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ng = sub.add_parser("ngram", help="Classical n-gram language model")
     p_ng.add_argument("--train", help="File path or raw text to train on")
     p_ng.add_argument("--n", type=int, default=3)
-    p_ng.add_argument("--level", choices=["word", "char"], default="word")
+    p_ng.add_argument("--level", choices=["word", "char", "token"], default="word")
     p_ng.add_argument("--generate", action="store_true")
     p_ng.add_argument("--length", type=int, default=40)
     p_ng.add_argument("--seed", default=None)
@@ -313,7 +353,6 @@ def main(argv: list[str] | None = None) -> int:
     p_nn = sub.add_parser("neural", help="Run classical neural demos")
     p_nn.add_argument("demo", choices=["hopfield", "mlp"])
     p_nn.set_defaults(func=_cmd_neural)
-
 
     p_cpp = sub.add_parser("debug-cpp", help="Evidence-preserving, non-executing C++ source triage")
     p_cpp.add_argument("--source", required=True, help="C++ source file to inspect (read-only)")
@@ -335,6 +374,11 @@ def main(argv: list[str] | None = None) -> int:
     p_verify.add_argument("--manifest", default="tests/fixtures/cpp/manifest.json")
     p_verify.add_argument("--json", action="store_true")
     p_verify.set_defaults(func=_cmd_verify_cpp)
+
+
+    p_music = sub.add_parser("music", help="Symbolic music encoding, training, prediction and snapshots")
+    p_music.add_argument("music_args", nargs=argparse.REMAINDER)
+    p_music.set_defaults(func=_cmd_music)
 
     p_st = sub.add_parser("status", help="Show system status")
     p_st.set_defaults(func=_cmd_status)
