@@ -52,8 +52,9 @@ def test_document_and_term_index_update_roll_back_together(tmp_path, monkeypatch
         def fail_tokenize(_content):
             raise RuntimeError("simulated tokenizer failure")
 
-        monkeypatch.setattr(archive_store, "tokenize", fail_tokenize)
-        with pytest.raises(RuntimeError, match="simulated tokenizer failure"):
-            archive.import_document("title", "content", "source")
+        with monkeypatch.context() as patch:
+            patch.setattr(archive_store, "tokenize", fail_tokenize)
+            with pytest.raises(RuntimeError, match="simulated tokenizer failure"):
+                archive.import_document("title", "content", "source")
         assert archive.count() == 0
         assert archive.search("content") == []
