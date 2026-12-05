@@ -121,7 +121,7 @@ def test_expert_rule_keeps_predictions_unknown():
     assert "[UNKNOWN]" in result.output
 
 
-def test_archive_record_contains_hashes_and_unknown_status(tmp_path):
+def test_archive_record_contains_hashes_and_unknown_status(tmp_path, clean_scanner):
     result = predict_msd_tags(FixedLogitModel(), torch.zeros((1, 187, 96)))
     audio = tmp_path / "fixture.wav"
     audio.write_bytes(b"local test audio bytes")
@@ -133,7 +133,7 @@ def test_archive_record_contains_hashes_and_unknown_status(tmp_path):
         integration_commit_sha="a" * 40,
     )
     checkpoint_hash = provenance["checkpoint_sha256"]
-    with Archive(tmp_path / "archive.db") as archive:
+    with Archive(tmp_path / "archive.db", scanner=clean_scanner) as archive:
         doc_id = archive_musicnn_analysis(
             archive, result, audio, provenance=provenance
         )
