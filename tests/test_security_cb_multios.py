@@ -23,8 +23,8 @@ def test_loads_all_six_records_with_explicit_provenance():
     assert all(record["training_status"] == "quarantined_not_training_ready" for record in records)
 
 
-def test_archive_import_preserves_provenance_and_quarantine(tmp_path):
-    with Archive(tmp_path / "archive.db") as archive:
+def test_archive_import_preserves_provenance_and_quarantine(tmp_path, clean_scanner):
+    with Archive(tmp_path / "archive.db", scanner=clean_scanner) as archive:
         ids = import_rematch_into_archive(archive, CORPUS)
         assert len(ids) == 6
         assert archive.count() == 6
