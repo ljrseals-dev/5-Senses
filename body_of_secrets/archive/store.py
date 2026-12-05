@@ -160,7 +160,7 @@ class Archive:
             identity = json.dumps(
                 [source, title, content], ensure_ascii=False, separators=(",", ":")
             ).encode("utf-8")
-            digest = hashlib.sha256(identity).hexdigest()[:16]
+            digest = hashlib.sha256(identity).hexdigest()
             doc_id = f"doc_{digest}"
 
         tags = kw.get("tags") or []
@@ -253,6 +253,8 @@ class Archive:
     # ------------------------------------------------------------------
 
     def search(self, query: str, *, limit: int = 5, k1: float = 1.2, b: float = 0.75) -> list[SearchHit]:
+        if not isinstance(query, str):
+            raise TypeError("query must be a string")
         if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
             raise ValueError("limit must be a positive integer")
         if (
