@@ -18,7 +18,7 @@ def test_document_ids_include_full_content_not_only_prefix(tmp_path, clean_scann
 
 
 def test_reimport_updates_document_and_search_index_consistently(tmp_path, clean_scanner):
-    with Archive(tmp_path / "archive.db") as archive:
+    with Archive(tmp_path / "archive.db", scanner=clean_scanner) as archive:
         doc_id = archive.import_document("title", "alpha token", "source", doc_id="stable")
         archive.import_document("title", "beta token", "source", doc_id=doc_id)
         assert archive.count() == 1
@@ -35,7 +35,7 @@ def test_reimport_updates_document_and_search_index_consistently(tmp_path, clean
     {"b": 1.1},
 ])
 def test_search_rejects_invalid_bm25_parameters(tmp_path, kwargs, clean_scanner):
-    with Archive(tmp_path / "archive.db") as archive:
+    with Archive(tmp_path / "archive.db", scanner=clean_scanner) as archive:
         with pytest.raises(ValueError):
             archive.search("query", **kwargs)
 
@@ -43,14 +43,14 @@ def test_search_rejects_invalid_bm25_parameters(tmp_path, kwargs, clean_scanner)
 def test_import_text_file_rejects_invalid_utf8_instead_of_replacing(tmp_path, clean_scanner):
     source = tmp_path / "invalid.txt"
     source.write_bytes(b"valid\xffinvalid")
-    with Archive(tmp_path / "archive.db") as archive:
+    with Archive(tmp_path / "archive.db", scanner=clean_scanner) as archive:
         with pytest.raises(IngestRejected, match="unsupported document type"):
             archive.import_text_file(source)
         assert archive.count() == 0
 
 
 def test_document_and_term_index_update_roll_back_together(tmp_path, monkeypatch, clean_scanner):
-    with Archive(tmp_path / "archive.db") as archive:
+    with Archive(tmp_path / "archive.db", scanner=clean_scanner) as archive:
         def fail_tokenize(_content):
             raise RuntimeError("simulated tokenizer failure")
 
