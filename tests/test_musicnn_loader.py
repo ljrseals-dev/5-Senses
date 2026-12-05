@@ -70,12 +70,12 @@ def test_loader_requires_state_dict(tmp_path, musicnn_modules):
 
 
 def test_loader_requires_existing_checkpoint(tmp_path, musicnn_modules):
-    torch, MusicnnMSD, load_msd_musicnn = musicnn_modules
+    _, _, load_msd_musicnn = musicnn_modules
     with pytest.raises(FileNotFoundError):
         load_msd_musicnn(tmp_path / "missing.pt")
 
 
 def test_model_rejects_wrong_mel_dimension(musicnn_modules):
-    torch, MusicnnMSD, load_msd_musicnn = musicnn_modules
+    torch, MusicnnMSD, _ = musicnn_modules
     with pytest.raises(ValueError, match="96"):
         MusicnnMSD()(torch.zeros((1, 187, 80)))
