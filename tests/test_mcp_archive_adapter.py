@@ -17,7 +17,7 @@ class FakeMCPArchive:
         return self.rows
 
 
-def test_archive_mode_queries_external_mcp_without_copying_documents(tmp_path):
+def test_archive_mode_queries_external_mcp_without_copying_documents(tmp_path, clean_scanner):
     client = FakeMCPArchive([{
         "title": "Field notes", "source": "gutenberg/notes.txt",
         "content": "A source-backed passage about ancient navigation.",
@@ -33,7 +33,7 @@ def test_archive_mode_queries_external_mcp_without_copying_documents(tmp_path):
 
 def test_mcp_failure_falls_back_to_local_archive(tmp_path, clean_scanner):
     client = FakeMCPArchive(error=RuntimeError("server unavailable"))
-    with Archive(tmp_path / "archive.db") as archive:
+    with Archive(tmp_path / "archive.db", scanner=clean_scanner) as archive:
         archive.import_document(
             "Navigation", "A sextant measures angles for navigation.",
             "local/handbook.md",
@@ -45,7 +45,7 @@ def test_mcp_failure_falls_back_to_local_archive(tmp_path, clean_scanner):
         assert answer.sources == ["local/handbook.md"]
 
 
-def test_offline_mcp_retrieval_does_not_resolve_llm_provider(tmp_path, monkeypatch):
+def test_offline_mcp_retrieval_does_not_resolve_llm_provider(tmp_path, clean_scanner, monkeypatch):
     client = FakeMCPArchive([{
         "title": "Notes", "source": "remote/notes.md", "content": "Documented fact."
     }])
