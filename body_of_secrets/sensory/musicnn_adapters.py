@@ -99,7 +99,7 @@ def predict_msd_tags(model: object, patches: object, *, top_k: int = 10) -> Musi
         mean_probs = probabilities.mean(dim=0).cpu().tolist()
 
     patch_scores = tuple(
-        _scores(p, l, top_k) for p, l in zip(patch_probs, patch_logits)
+        _scores(probabilities, logits, top_k) for probabilities, logits in zip(patch_probs, patch_logits)
     )
     mean_logits = [
         math.log(
