@@ -11,8 +11,8 @@ from typing import Any
 
 try:
     import torch
-    from torch import nn
     import torch.nn.functional as F
+    from torch import nn
 except ImportError as exc:  # pragma: no cover
     raise ImportError(
         "MSD MusicNN requires the optional extra: pip install body-of-secrets[musicnn]"
