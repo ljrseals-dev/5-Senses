@@ -48,7 +48,7 @@ def test_fp32_loader_preserves_batch_norm_checkpoint_state(tmp_path, musicnn_mod
 def test_half_loader_keeps_batch_norm_fp32_and_is_deterministic(tmp_path, musicnn_modules):
     torch, MusicnnMSD, load_msd_musicnn = musicnn_modules
     checkpoint = tmp_path / "synthetic.pt"
-    make_checkpoint(checkpoint)
+    make_checkpoint(checkpoint, torch, MusicnnMSD)
     model = load_msd_musicnn(checkpoint, half=True)
     assert_batch_norm_fp32(model)
 
