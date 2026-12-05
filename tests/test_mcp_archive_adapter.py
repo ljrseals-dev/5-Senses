@@ -22,7 +22,7 @@ def test_archive_mode_queries_external_mcp_without_copying_documents(tmp_path):
         "title": "Field notes", "source": "gutenberg/notes.txt",
         "content": "A source-backed passage about ancient navigation.",
     }])
-    with Archive(tmp_path / "archive.db") as archive:
+    with Archive(tmp_path / "archive.db", scanner=clean_scanner) as archive:
         engine = Engine(archive=archive, mcp_archive=client)
         answer = engine.ask("ancient navigation", mode="ARCHIVE")
         assert client.calls == 1
@@ -31,7 +31,7 @@ def test_archive_mode_queries_external_mcp_without_copying_documents(tmp_path):
         assert archive.count() == 0
 
 
-def test_mcp_failure_falls_back_to_local_archive(tmp_path):
+def test_mcp_failure_falls_back_to_local_archive(tmp_path, clean_scanner):
     client = FakeMCPArchive(error=RuntimeError("server unavailable"))
     with Archive(tmp_path / "archive.db") as archive:
         archive.import_document(
