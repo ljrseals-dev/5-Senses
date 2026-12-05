@@ -5,9 +5,9 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from body_of_secrets.sensory.musicnn_frontend import preprocessing_record
-from body_of_secrets.sensory.musicnn_msd import MusicnnMSD
-from body_of_secrets.sensory.musicnn_provenance import (
+from body_of_secrets.sensory.musicnn_frontend import preprocessing_record  # noqa: E402
+from body_of_secrets.sensory.musicnn_msd import MusicnnMSD  # noqa: E402
+from body_of_secrets.sensory.musicnn_provenance import (  # noqa: E402
     build_musicnn_provenance,
     inspect_checkpoint_dtypes,
 )
