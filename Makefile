@@ -8,7 +8,7 @@ test:
 
 lint:
 	ruff check body_of_secrets tests
-	mypy body_of_secrets || true
+	mypy body_of_secrets
 
 format:
 	ruff format body_of_secrets tests
