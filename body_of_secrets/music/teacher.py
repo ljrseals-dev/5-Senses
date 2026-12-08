@@ -15,19 +15,25 @@ from typing import Protocol
 class MusicTeacher(Protocol):
     def complete(self,prompt:str)->str: ...
 
+
 def build_prompt(context,candidate,violations):
     return ("You are a music theory teacher. Given this symbolic motif context:\n"+context+
             "\n\nThe student model generated:\n"+candidate+
             "\n\nThis candidate failed validation: "+(", ".join(violations) or "uncertainty threshold")+
             ".\nProvide a corrected continuation as a space-separated token sequence using the same token vocabulary. Output ONLY the token sequence.")
 
+
 def load_teacher_plugin(name=None):
+    """Load one explicitly named installed plugin; never select an arbitrary first plugin."""
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("teacher plugin name must be explicitly specified")
     entries=importlib.metadata.entry_points()
     selected=next((ep for ep in entries.select(group="body_of_secrets.music_teachers")
-                   if name is None or ep.name==name),None)
-    if selected is None: raise LookupError("no plugin in entry-point group body_of_secrets.music_teachers")
+                   if ep.name==name),None)
+    if selected is None: raise LookupError("no plugin named "+name+" in entry-point group body_of_secrets.music_teachers")
     factory=selected.load()
     return factory() if callable(factory) else factory
+
 
 class LoggedTeacher:
     def __init__(self,teacher,log_path,*,timeout=30.,retries=1):
