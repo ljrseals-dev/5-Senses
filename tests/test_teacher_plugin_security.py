@@ -1,7 +1,5 @@
 """Security regression tests for explicit music-teacher plugin selection."""
 
-from types import SimpleNamespace
-
 import pytest
 
 from body_of_secrets.music import teacher
