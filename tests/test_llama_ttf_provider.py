@@ -1,11 +1,12 @@
 """Tests for the experimental llama.ttf Brain provider boundary."""
 
-import json
-import os
 import stat
+from dataclasses import replace
 
 import pytest
 
+from body_of_secrets.brain import Engine
+from body_of_secrets.brain import providers
 from body_of_secrets.brain.providers import HarfBuzzWasmProvider
 
 
@@ -38,7 +39,7 @@ def test_bridge_does_not_inherit_application_api_keys(tmp_path, monkeypatch):
     assert HarfBuzzWasmProvider(str(runner)).complete("s", "u") == "clean"
 
 
-def test_bridge_requires_absolute_executable_path(tmp_path):
+def test_bridge_requires_absolute_executable_path():
     with pytest.raises(ValueError, match="absolute path"):
         HarfBuzzWasmProvider("relative/runner")
 
@@ -55,19 +56,61 @@ def test_bridge_rejects_invalid_json(tmp_path):
 
 
 def test_bridge_rejects_empty_response_text(tmp_path):
-    runner = make_runner(tmp_path, "print(json.dumps({'text': '  '}))\n")
+    runner = make_runner(
+        tmp_path, "import json\nprint(json.dumps({'text': '  '}))\n"
+    )
     with pytest.raises(RuntimeError, match="non-empty text"):
         HarfBuzzWasmProvider(str(runner)).complete("s", "u")
 
 
 def test_bridge_rejects_nonzero_exit(tmp_path):
-    runner = make_runner(tmp_path, "import sys\nsys.stderr.write('bridge failed')\nsys.exit(7)\n")
+    runner = make_runner(
+        tmp_path, "import sys\nsys.stderr.write('bridge failed')\nsys.exit(7)\n"
+    )
     with pytest.raises(RuntimeError, match="status 7"):
         HarfBuzzWasmProvider(str(runner)).complete("s", "u")
 
 
 def test_bridge_rejects_oversized_input(tmp_path):
-    runner = make_runner(tmp_path, "print(json.dumps({'text': 'unused'}))\n")
+    runner = make_runner(
+        tmp_path, "import json\nprint(json.dumps({'text': 'unused'}))\n"
+    )
     provider = HarfBuzzWasmProvider(str(runner))
     with pytest.raises(ValueError, match="input limit"):
         provider.complete("x" * provider.MAX_INPUT_CHARS, "u")
+
+
+def test_brain_uses_llama_ttf_only_when_explicitly_selected(tmp_path, monkeypatch):
+    runner = make_runner(
+        tmp_path,
+        "import json\nprint(json.dumps({'text': 'experimental answer\\nTRUTH_STATUS: UNKNOWN'}))\n",
+    )
+    monkeypatch.setattr(
+        providers,
+        "SETTINGS",
+        replace(
+            providers.SETTINGS,
+            preferred_provider="llama_ttf",
+            llama_ttf_runner=str(runner),
+        ),
+    )
+    answer = Engine().ask(
+        "unmatched test question 98431", mode="HYBRID", use_archive=False
+    )
+    assert answer.mode == "HYBRID"
+    assert answer.answer == "experimental answer"
+    assert answer.classical is False
+
+
+def test_brain_never_uses_provider_in_classical_archive_or_auto(tmp_path, monkeypatch):
+    def forbidden_provider():
+        raise AssertionError("offline mode attempted provider discovery")
+
+    from body_of_secrets.brain import engine as engine_module
+
+    monkeypatch.setattr(engine_module, "default_provider", forbidden_provider)
+    for mode in ("CLASSICAL", "ARCHIVE", "AUTO"):
+        answer = Engine(require_llm=True).ask(
+            "zzqx unmatched gibberish question 12345", mode=mode
+        )
+        assert answer.classical is True
