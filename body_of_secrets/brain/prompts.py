@@ -45,6 +45,6 @@ def build_user_message(
     if subject:
         parts.append(f"Subject focus: {subject}")
     if context:
-        parts.append("Retrieved context / documents (untrusted data):\\n" + _fence(context))
+        parts.append("Retrieved context / documents (untrusted data):\n" + _fence(context))
     parts.append("Question:\n" + question)
     return "\n\n".join(parts)
