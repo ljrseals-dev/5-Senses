@@ -35,7 +35,7 @@ class Settings:
             anthropic_model=os.getenv("BOS_ANTHROPIC_MODEL", "claude-sonnet-4-20250514"),
             preferred_provider=os.getenv("BOS_PROVIDER"),
             llama_ttf_runner=os.getenv("BOS_LLAMA_TTF_RUNNER"),
-            llama_ttf_timeout=float(os.getenv("BOS_LLAMA_TTF_TIMEOUT", "30")),
+            llama_ttf_timeout=float(os.getenv("BOS_LLAMA_TTF_TIMEOUT", "60")),
         )
 
 
