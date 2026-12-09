@@ -1,13 +1,16 @@
 """Provider-agnostic LLM interface (Muscle isolation).
 
-The Brain never talks to a vendor SDK directly. It only depends on the
-LLMProvider protocol. This allows the same reasoning engine to run against
-Claude, OpenAI-compatible endpoints, local models, or pure classical backends.
+The Brain never talks to a vendor SDK directly. Optional backends implement
+LLMProvider.complete(system, user) -> str.
 """
 
 from __future__ import annotations
 
+import json
+import os
+import subprocess
 from collections.abc import Callable
+from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 from body_of_secrets.config import SETTINGS
@@ -28,6 +31,95 @@ class CallableProvider:
 
     def complete(self, system: str, user: str) -> str:
         return self._fn(system, user)
+
+
+class HarfBuzzWasmProvider:
+    """Opt-in adapter for a separately built llama.ttf/HarfBuzz-WASM bridge.
+
+    The bridge is an external, locally installed executable. It receives one
+    JSON object on stdin: {"system": "...", "user": "..."} and must write one
+    JSON object to stdout: {"text": "..."}.
+
+    This adapter does not implement HarfBuzz shaping or WASM execution itself.
+    It deliberately avoids shell evaluation, network access, LD_PRELOAD, and
+    implicit downloads. The bridge must be built and audited separately.
+    """
+
+    MAX_INPUT_CHARS = 32_768
+    MAX_OUTPUT_CHARS = 65_536
+
+    def __init__(self, runner: str | None = None, timeout: float | None = None):
+        configured = runner or SETTINGS.llama_ttf_runner
+        if not configured:
+            raise RuntimeError(
+                "BOS_PROVIDER=llama_ttf requires BOS_LLAMA_TTF_RUNNER to name "
+                "an installed local bridge executable."
+            )
+        self.runner = Path(configured).expanduser()
+        self.timeout = timeout if timeout is not None else SETTINGS.llama_ttf_timeout
+        if not self.runner.is_absolute():
+            raise ValueError("BOS_LLAMA_TTF_RUNNER must be an absolute path.")
+        if (
+            self.runner.is_symlink()
+            or not self.runner.is_file()
+            or not os.access(self.runner, os.X_OK)
+        ):
+            raise RuntimeError(
+                f"llama.ttf bridge must be a non-symlink executable regular file: {self.runner}"
+            )
+        self.runner = self.runner.resolve(strict=True)
+        if not 0 < self.timeout <= 120:
+            raise ValueError("llama.ttf bridge timeout must be in (0, 120] seconds.")
+
+    def complete(self, system: str, user: str) -> str:
+        if len(system) + len(user) > self.MAX_INPUT_CHARS:
+            raise ValueError("llama.ttf request exceeds the configured input limit.")
+
+        payload = json.dumps(
+            {"system": system, "user": user},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        # Pass only basic process environment values. In particular, API keys
+        # and other application secrets are not inherited by the bridge.
+        env = {
+            key: os.environ[key]
+            for key in ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR")
+            if key in os.environ
+        }
+        try:
+            result = subprocess.run(
+                [str(self.runner)],
+                input=payload,
+                text=True,
+                capture_output=True,
+                timeout=self.timeout,
+                check=False,
+                cwd=str(self.runner.parent),
+                env=env,
+                shell=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError("llama.ttf bridge timed out.") from exc
+        except OSError as exc:
+            raise RuntimeError("Unable to execute the llama.ttf bridge.") from exc
+
+        if result.returncode != 0:
+            detail = result.stderr.strip()[:500]
+            raise RuntimeError(
+                f"llama.ttf bridge exited with status {result.returncode}"
+                + (f": {detail}" if detail else ".")
+            )
+        if len(result.stdout) > self.MAX_OUTPUT_CHARS:
+            raise RuntimeError("llama.ttf bridge output exceeds the response limit.")
+        try:
+            response = json.loads(result.stdout)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("llama.ttf bridge returned invalid JSON.") from exc
+        text = response.get("text") if isinstance(response, dict) else None
+        if not isinstance(text, str) or not text.strip():
+            raise RuntimeError("llama.ttf bridge response must contain non-empty text.")
+        return text
 
 
 class OpenAICompatibleProvider:
@@ -100,21 +192,21 @@ class AnthropicProvider:
             system=system,
             messages=[{"role": "user", "content": user}],
         )
-        # Anthropic returns a list of content blocks
         parts = [block.text for block in message.content if hasattr(block, "text")]
         return "\n".join(parts)
 
 
 def default_provider() -> LLMProvider:
-    """Select a provider based on environment configuration."""
+    """Select a provider based on explicit environment configuration."""
     preferred = (SETTINGS.preferred_provider or "").lower()
 
+    if preferred == "llama_ttf":
+        return HarfBuzzWasmProvider()
     if preferred == "anthropic" and SETTINGS.anthropic_api_key:
         return AnthropicProvider()
     if preferred == "openai" and SETTINGS.openai_api_key:
         return OpenAICompatibleProvider()
 
-    # First available wins
     if SETTINGS.openai_api_key:
         return OpenAICompatibleProvider()
     if SETTINGS.anthropic_api_key:
