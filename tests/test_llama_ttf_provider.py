@@ -46,7 +46,7 @@ def test_bridge_requires_absolute_executable_path():
 
 
 def test_bridge_rejects_missing_executable(tmp_path):
-    with pytest.raises(RuntimeError, match="not an executable"):
+    with pytest.raises(RuntimeError, match="non-symlink executable regular file"):
         HarfBuzzWasmProvider(str(tmp_path / "missing"))
 
 
