@@ -15,8 +15,8 @@ build, or execute upstream code automatically.
 
 ## Bridge protocol
 
-The adapter starts exactly the configured executable (no shell) and sends one
-UTF-8 JSON object on stdin:
+The adapter starts the configured executable (no shell) and sends one UTF-8
+JSON object on stdin:
 
 ```json
 {"system":"...","user":"..."}
@@ -28,16 +28,21 @@ The executable writes one UTF-8 JSON object to stdout:
 {"text":"generated response"}
 ```
 
-A non-zero exit, timeout, malformed JSON, empty text, or oversized request or
-response fails closed with an exception. The child receives only a small
-allowlist of environment variables; application API keys are not inherited.
-The executable must be an absolute path and an executable regular file.
+This is the basic handoff shape, not the complete v0.1 conformance contract.
+The current provider code has not yet been demonstrated to enforce the full
+requirements for ownership/mode validation, race-resistant descriptor
+execution, exact environment allowlisting, byte-bounded streaming I/O,
+process-group cleanup, strict framing, or a 60-second default timeout.
+
+See [LLAMA-TTF-BRIDGE-SPEC.md](LLAMA-TTF-BRIDGE-SPEC.md) for the v0.1 draft,
+including the agreed security clarifications and explicitly unresolved §6
+environment-variable definitions.
 
 This is a local integration contract, not a claim that upstream llama.ttf ships
 such a command-line bridge. A HarfBuzz/WASM bridge must implement the contract
 using a verified HarfBuzz build with the WASM shaper enabled and a compatible
 WASM runtime. No global `LD_PRELOAD`, daemon, network listener, or automatic
-model download is used.
+model download is intended.
 
 ## AlmaLinux / Rocky Linux 9 and 10
 
@@ -65,6 +70,9 @@ export BOS_LLAMA_TTF_TIMEOUT=30
 body-of-secrets ask "your question" --mode HYBRID
 ```
 
+The timeout example is an explicit operator override, not the v0.1 default.
+The v0.1 draft specifies a 60-second provider default.
+
 The backend is only consulted in provider-enabled modes (RESEARCH, AUDIT,
 HYBRID). CLASSICAL, ARCHIVE, and AUTO retain their existing provider-isolation
 behavior. Leave `BOS_PROVIDER` unset to preserve normal provider selection.
@@ -74,4 +82,5 @@ behavior. Leave `BOS_PROVIDER` unset to preserve normal provider selection.
 The adapter contract can be tested with a local stub executable. End-to-end
 inference remains unverified until a real HarfBuzz/WASM bridge is built and
 tested against the upstream font/model. No runtime dependency is added to the
-Python package.
+Python package. The v0.1 draft is a proposal; it is not evidence that the
+provider or a bridge currently passes its requirements.
