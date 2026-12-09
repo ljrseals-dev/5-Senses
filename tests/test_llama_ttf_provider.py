@@ -33,7 +33,8 @@ def test_bridge_does_not_inherit_application_api_keys(tmp_path, monkeypatch):
     runner = make_runner(
         tmp_path,
         "import json, os\n"
-        "print(json.dumps({'text': 'secret-present' if 'OPENAI_API_KEY' in os.environ else 'clean'}))\n",
+        "text = 'secret-present' if 'OPENAI_API_KEY' in os.environ else 'clean'\n"
+        "print(json.dumps({'text': text}))\n",
     )
     monkeypatch.setenv("OPENAI_API_KEY", "must-not-leak")
     assert HarfBuzzWasmProvider(str(runner)).complete("s", "u") == "clean"
@@ -65,7 +66,10 @@ def test_bridge_rejects_empty_response_text(tmp_path):
 
 def test_bridge_rejects_nonzero_exit(tmp_path):
     runner = make_runner(
-        tmp_path, "import sys\nsys.stderr.write('bridge failed')\nsys.exit(7)\n"
+        tmp_path,
+        "import sys\n"
+        "sys.stderr.write('bridge failed')\n"
+        "sys.exit(7)\n",
     )
     with pytest.raises(RuntimeError, match="status 7"):
         HarfBuzzWasmProvider(str(runner)).complete("s", "u")
@@ -83,7 +87,8 @@ def test_bridge_rejects_oversized_input(tmp_path):
 def test_brain_uses_llama_ttf_only_when_explicitly_selected(tmp_path, monkeypatch):
     runner = make_runner(
         tmp_path,
-        "import json\nprint(json.dumps({'text': 'experimental answer\\nTRUTH_STATUS: UNKNOWN'}))\n",
+        "import json\n"
+        "print(json.dumps({'text': 'experimental answer\\nTRUTH_STATUS: UNKNOWN'}))\n",
     )
     monkeypatch.setattr(
         providers,
