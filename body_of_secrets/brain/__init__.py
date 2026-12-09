@@ -1,7 +1,17 @@
-"""Brain subsystem — language processing, reasoning, and expert-system logic."""
+"""Brain provider-agnostic language interface."""
+
+from __future__ import annotations
 
 from .engine import Engine, Answer
 from .modes import Mode, get_mode
-from .providers import LLMProvider, default_provider
+from .providers import HarfBuzzWasmProvider, LLMProvider, default_provider
 
-__all__ = ["Engine", "Answer", "Mode", "get_mode", "LLMProvider", "default_provider"]
+__all__ = [
+    "Engine",
+    "Answer",
+    "Mode",
+    "get_mode",
+    "LLMProvider",
+    "HarfBuzzWasmProvider",
+    "default_provider",
+]
