@@ -60,14 +60,35 @@ def _cmd_ask(args: argparse.Namespace) -> int:
 def _cmd_import(args: argparse.Namespace) -> int:
     archive = Archive(args.db)
     path = Path(args.path)
+    if path.is_symlink():
+        print(f"Refusing to import symlink: {path}", file=sys.stderr)
+        archive.close()
+        return 1
+
     if path.is_file():
-        doc_id = archive.import_text_file(path, source=args.source or str(path))
+        # Resolve once and reject paths that resolve somewhere unexpected.
+        resolved = path.resolve(strict=True)
+        if not resolved.is_file():
+            print(f"Refusing to import non-regular file: {path}", file=sys.stderr)
+            archive.close()
+            return 1
+        doc_id = archive.import_text_file(resolved, source=args.source or str(path))
         print(f"Imported file → {doc_id}")
     elif path.is_dir():
         count = 0
-        for f in sorted(path.rglob("*")):
-            if f.is_file() and f.suffix.lower() in {".txt", ".md", ".rst", ".text"}:
-                doc_id = archive.import_text_file(f, source=args.source or str(f))
+        root = path.resolve(strict=True)
+        for f in sorted(root.rglob("*")):
+            # Do not ingest symlinks (including links that resolve outside the import root).
+            if f.is_symlink() or not f.is_file():
+                continue
+            try:
+                resolved = f.resolve(strict=True)
+                if not resolved.is_relative_to(root):
+                    continue
+            except (OSError, RuntimeError):
+                continue
+            if resolved.suffix.lower() in {".txt", ".md", ".rst", ".text"}:
+                doc_id = archive.import_text_file(resolved, source=args.source or str(f))
                 print(f"  {f.name} → {doc_id}")
                 count += 1
         print(f"Imported {count} documents.")
