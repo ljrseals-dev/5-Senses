@@ -59,7 +59,11 @@ class HarfBuzzWasmProvider:
         self.timeout = timeout if timeout is not None else SETTINGS.llama_ttf_timeout
         if not self.runner.is_absolute():
             raise ValueError("BOS_LLAMA_TTF_RUNNER must be an absolute path.")
-        if self.runner.is_symlink() or not self.runner.is_file() or not os.access(self.runner, os.X_OK):
+        if (
+            self.runner.is_symlink()
+            or not self.runner.is_file()
+            or not os.access(self.runner, os.X_OK)
+        ):
             raise RuntimeError(
                 f"llama.ttf bridge must be a non-symlink executable regular file: {self.runner}"
             )
