@@ -29,7 +29,16 @@ class _FakeFunction:
         return int(VmError.OK)
 
 
+class _FakeVersion:
+    argtypes = None
+    restype = None
+
+    def __call__(self):
+        return 1
+
+
 class _FakeLibrary:
+    vm_abi_version = _FakeVersion()
     vm_execute = _FakeFunction()
 
 
@@ -95,6 +104,7 @@ def test_reports_vm_faults_as_structured_results(
             return int(VmError.BAD_OPCODE)
 
     class FaultLibrary:
+        vm_abi_version = _FakeVersion()
         vm_execute = FaultFunction()
 
     monkeypatch.setattr(ctypes, "CDLL", lambda _path: FaultLibrary())
