@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from body_of_secrets.brain.providers.offline_cpp import OfflineCppProvider
+from body_of_secrets.brain.offline_cpp_provider import OfflineCppProvider
 
 
 def _files(tmp_path: Path) -> tuple[Path, Path]:
