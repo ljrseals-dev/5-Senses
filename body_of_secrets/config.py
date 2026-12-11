@@ -22,6 +22,11 @@ class Settings:
     preferred_provider: str | None
     llama_ttf_runner: str | None
     llama_ttf_timeout: float
+    offline_cpp_library: str | None
+    offline_cpp_model: str | None
+    offline_cpp_max_tokens: int
+    offline_cpp_context_limit: int | None
+    offline_cpp_threads: int
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -36,6 +41,14 @@ class Settings:
             preferred_provider=os.getenv("BOS_PROVIDER"),
             llama_ttf_runner=os.getenv("BOS_LLAMA_TTF_RUNNER"),
             llama_ttf_timeout=float(os.getenv("BOS_LLAMA_TTF_TIMEOUT", "60")),
+            offline_cpp_library=os.getenv("BOS_OFFLINE_CPP_LIBRARY"),
+            offline_cpp_model=os.getenv("BOS_OFFLINE_CPP_MODEL"),
+            offline_cpp_max_tokens=int(os.getenv("BOS_OFFLINE_CPP_MAX_TOKENS", "256")),
+            offline_cpp_context_limit=(
+                int(os.environ["BOS_OFFLINE_CPP_CONTEXT_LIMIT"])
+                if os.getenv("BOS_OFFLINE_CPP_CONTEXT_LIMIT") else None
+            ),
+            offline_cpp_threads=int(os.getenv("BOS_OFFLINE_CPP_THREADS", "1")),
         )
 
 
