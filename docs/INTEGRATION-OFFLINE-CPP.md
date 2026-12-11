@@ -4,7 +4,7 @@
 
 Upstream: https://github.com/ljrseals-dev/offline-llm-cpp  
 Pinned upstream commit: `d1520274f93d92f2b4a1768694c35d8346fd50f1`  
-Upstream license: MIT (verify the exact LICENSE file at the pinned revision before redistribution).
+Upstream license: MIT, copyright © 2026 Lewis James Seals Jr. The full upstream notice must accompany copies or substantial portions.
 
 This provider is optional. The default 5-Senses installation does not require the upstream native runtime or a local model.
 
@@ -31,7 +31,21 @@ Do not use an unpinned upstream branch for reproducible deployment. Do not use m
 
 ## Configuration and use
 
-The provider is constructed explicitly; the default provider selection is not changed:
+The provider is opt-in through the existing provider selector. Set all three variables explicitly:
+
+```bash
+BOS_PROVIDER=offline_cpp
+BOS_OFFLINE_CPP_LIBRARY=/absolute/path/to/libollm.so
+BOS_OFFLINE_CPP_MODEL=/absolute/path/to/model.ollm
+BOS_OFFLINE_CPP_MAX_TOKENS=128
+BOS_OFFLINE_CPP_THREADS=4
+# Optional; must not exceed the model's n_ctx:
+BOS_OFFLINE_CPP_CONTEXT_LIMIT=2048
+```
+
+The settings are read when the application configuration is loaded. Invalid numeric values fail during configuration parsing. The provider selection does not fall back to an API provider if the offline paths are missing.
+
+Alternatively, construct the provider explicitly; the default provider selection is not changed:
 
 ```python
 from body_of_secrets.brain.providers import OfflineCppProvider
