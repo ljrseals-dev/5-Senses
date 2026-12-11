@@ -202,6 +202,21 @@ def default_provider() -> LLMProvider:
 
     if preferred == "llama_ttf":
         return HarfBuzzWasmProvider()
+    if preferred == "offline_cpp":
+        if not SETTINGS.offline_cpp_library or not SETTINGS.offline_cpp_model:
+            raise RuntimeError(
+                "BOS_PROVIDER=offline_cpp requires BOS_OFFLINE_CPP_LIBRARY and "
+                "BOS_OFFLINE_CPP_MODEL to name installed local artifacts."
+            )
+        from body_of_secrets.brain.offline_cpp_provider import OfflineCppProvider
+
+        return OfflineCppProvider(
+            SETTINGS.offline_cpp_library,
+            SETTINGS.offline_cpp_model,
+            max_tokens=SETTINGS.offline_cpp_max_tokens,
+            context_limit=SETTINGS.offline_cpp_context_limit,
+            threads=SETTINGS.offline_cpp_threads,
+        )
     if preferred == "anthropic" and SETTINGS.anthropic_api_key:
         return AnthropicProvider()
     if preferred == "openai" and SETTINGS.openai_api_key:
