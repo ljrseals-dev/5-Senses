@@ -129,7 +129,7 @@ class Engine:
             if rule_hit and rule_hit.matched and rule_hit.output:
                 answer_text = rule_hit.output
                 if context:
-                    answer_text += "\n\n(Additional retrieved context was available; memory context is not independently verified.)"
+                    answer_text += "\n\n(Additional retrieved context was available; hierarchical-memory entries, if present, are not independently verified.)"
                 evidence = extract_evidence(answer_text)
                 truth = reconcile(answer_text) if "TRUTH_STATUS:" in answer_text else (
                     evidence[0].tag if evidence else "CONSENSUS"
@@ -151,7 +151,7 @@ class Engine:
             if context:
                 answer_text = (
                     "No matching expert rule and no LLM provider configured.\n\n"
-                    "Retrieved context (memory is not independently verified):\n" + context
+                    "Retrieved context (hierarchical-memory entries, if present, are not independently verified):\n" + context
                 )
                 return Answer(
                     question=question,
