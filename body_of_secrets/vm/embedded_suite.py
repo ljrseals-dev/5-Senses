@@ -103,6 +103,14 @@ class EmbeddedSuiteVM:
         except OSError as exc:
             raise RuntimeError(f"Unable to load Embedded Suite VM library: {exc}") from exc
         try:
+            version_fn = lib.vm_abi_version
+        except AttributeError as exc:
+            raise RuntimeError("Embedded Suite VM library is missing vm_abi_version.") from exc
+        version_fn.argtypes = []
+        version_fn.restype = ctypes.c_uint32
+        if version_fn() != 1:
+            raise RuntimeError("Unsupported Embedded Suite VM C ABI version; expected 1.")
+        try:
             fn = lib.vm_execute
         except AttributeError as exc:
             raise RuntimeError("Embedded Suite VM library is missing vm_execute.") from exc

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ctypes
+import os
 from pathlib import Path
 
 import pytest
@@ -101,3 +102,19 @@ def test_reports_vm_faults_as_structured_results(
     assert result.error is VmError.BAD_OPCODE
     assert not result.ok
     assert result.error_message == "unknown opcode"
+
+
+def test_native_pinned_vm_library_when_configured() -> None:
+    library_path = os.environ.get("BOS_TEST_EMBEDDED_VM_LIBRARY")
+    if not library_path:
+        pytest.skip("native Embedded Suite VM library is not configured in this test job")
+    with EmbeddedSuiteVM(library_path) as vm:
+        result = vm.execute(bytes([0x01, 5, 0x01, 10, 0x02, 0x03, 0x00]))
+        assert result.ok
+        assert result.halted
+        assert result.stack == (15,)
+        assert result.printed == (15,)
+
+        fault = vm.execute(b"\\x7f")
+        assert fault.error is VmError.BAD_OPCODE
+        assert not fault.halted

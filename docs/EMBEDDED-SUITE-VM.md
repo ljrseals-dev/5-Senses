@@ -7,19 +7,19 @@ not selected by `default_provider()`.
 ## Upstream pin
 
 - Repository: `ljrseals-dev/embedded-suite`
-- VM C API source commit: `0a8ef34586059665623ab9de666f1f64911d64f1`
+- VM C API source commit: `9afeeb3963ed2d4d07a8cea15dcee9bf89a6b420`
 - API: `vm_execute(code, size, print_callback, context, result)`
 
 The upstream correctness PR is
-https://github.com/ljrseals-dev/embedded-suite/pull/1. The 5-Senses adapter
-requires that API to be available in the separately built shared library.
+https://github.com/ljrseals-dev/embedded-suite/pull/1. The library must export ABI version 1 through `vm_abi_version()` and the
+`vm_execute()` entry point.
 
 ## Build a local shared library (Linux)
 
 From a local checkout of the pinned upstream commit:
 
 ```sh
-git checkout 0a8ef34586059665623ab9de666f1f64911d64f1
+git checkout 9afeeb3963ed2d4d07a8cea15dcee9bf89a6b420
 cc -std=c11 -O2 -fPIC -shared -Icommon -Ifirmware \
   firmware/vm.c tests/vm_console_stub.c -o libembedded_suite_vm.so
 ```

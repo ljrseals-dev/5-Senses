@@ -22,9 +22,24 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+      - name: Check out pinned Embedded Suite VM source
+        uses: actions/checkout@v4
+        with:
+          repository: ljrseals-dev/embedded-suite
+          ref: 9afeeb3963ed2d4d07a8cea15dcee9bf89a6b420
+          path: upstream-embedded-suite
+      - name: Build pinned Embedded Suite VM C ABI
+        run: |
+          cc -std=c11 -O2 -fPIC -shared \\
+            -Iupstream-embedded-suite/common -Iupstream-embedded-suite/firmware \\
+            upstream-embedded-suite/firmware/vm.c \\
+            upstream-embedded-suite/tests/vm_console_stub.c \\
+            -o upstream-embedded-suite/libembedded_suite_vm.so
       - name: Install package and test dependencies
         run: python -m pip install -e ".[dev]"
       - name: Run test suite
+        env:
+          BOS_TEST_EMBEDDED_VM_LIBRARY: ${{ github.workspace }}/upstream-embedded-suite/libembedded_suite_vm.so
         run: python -m pytest -q
       - name: Lint changed Python files
         shell: bash
