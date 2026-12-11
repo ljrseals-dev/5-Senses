@@ -34,6 +34,21 @@ jobs:
           body-of-secrets --version
           body-of-secrets-music --help
           body-of-secrets music encode --help
+      - name: Build source distribution and wheel
+        run: |
+          python -m pip install build twine
+          python -m build --sdist --wheel
+          python -m twine check dist/*
+      - name: Verify wheel installation
+        run: |
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          body-of-secrets --version
+          body-of-secrets-music --help
+      - name: Verify source distribution installation
+        run: |
+          python -m pip install --no-deps --force-reinstall dist/*.tar.gz
+          body-of-secrets --version
+          body-of-secrets-music --help
       - name: Run regression tests
         run: python -m pytest -q
       - name: Lint changed Python areas
