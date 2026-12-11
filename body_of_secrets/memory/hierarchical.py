@@ -11,6 +11,7 @@ unless explicitly requested.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 
@@ -64,9 +65,12 @@ class HierarchicalMemoryAdapter:
                 "ljrseals-dev/hierarchical-memory-agent package; see "
                 "docs/INTEGRATION-HIERARCHICAL-MEMORY.md."
             ) from exc
+        db_file = Path(db_path).expanduser()
+        if str(db_file) != ":memory:":
+            db_file.parent.mkdir(parents=True, exist_ok=True)
         return cls(
             MemoryAgent(
-                db_path=db_path,
+                db_path=str(db_file),
                 max_levels=max_levels,
                 default_budget=default_budget,
             )
