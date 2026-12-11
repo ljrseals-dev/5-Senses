@@ -46,10 +46,10 @@ _ERROR_TEXT = {
 class _VMResult(ctypes.Structure):
     _fields_ = [
         ("stack", ctypes.c_int32 * STACK_SIZE),
-        ("sp", ctypes.c_size_t),
-        ("pc", ctypes.c_size_t),
-        ("halted", ctypes.c_int),
-        ("error", ctypes.c_int),
+        ("sp", ctypes.c_uint32),
+        ("pc", ctypes.c_uint32),
+        ("halted", ctypes.c_int32),
+        ("error", ctypes.c_int32),
     ]
 
 
@@ -108,12 +108,12 @@ class EmbeddedSuiteVM:
             raise RuntimeError("Embedded Suite VM library is missing vm_execute.") from exc
         fn.argtypes = [
             ctypes.POINTER(ctypes.c_uint8),
-            ctypes.c_int,
+            ctypes.c_int32,
             _PrintCallback,
             ctypes.c_void_p,
             ctypes.POINTER(_VMResult),
         ]
-        fn.restype = ctypes.c_int
+        fn.restype = ctypes.c_int32
         self._lib = lib
 
     def execute(self, bytecode: bytes | bytearray | memoryview) -> VMExecutionResult:

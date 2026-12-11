@@ -7,7 +7,7 @@ not selected by `default_provider()`.
 ## Upstream pin
 
 - Repository: `ljrseals-dev/embedded-suite`
-- VM C API source commit: `8bc22eda0658c995e6acfc5a18515ffc0074c844`
+- VM C API source commit: `0a8ef34586059665623ab9de666f1f64911d64f1`
 - API: `vm_execute(code, size, print_callback, context, result)`
 
 The upstream correctness PR is
@@ -19,7 +19,7 @@ requires that API to be available in the separately built shared library.
 From a local checkout of the pinned upstream commit:
 
 ```sh
-git checkout 8bc22eda0658c995e6acfc5a18515ffc0074c844
+git checkout 0a8ef34586059665623ab9de666f1f64911d64f1
 cc -std=c11 -O2 -fPIC -shared -Icommon -Ifirmware \
   firmware/vm.c tests/vm_console_stub.c -o libembedded_suite_vm.so
 ```
