@@ -67,10 +67,14 @@ dependencies of 5-Senses:
 from body_of_secrets.cortex import run_cortex_acceptance
 from senses_memory.agent import MemoryAgent
 from evidence.cortex import ingest_cortex_event
+from evidence.store import EvidenceStore
+from orchestration.conductor import Conductor
 from orchestration.cortex import stage_cortex_work_order
+from orchestration.scope import Scope
 
 memory = MemoryAgent(db_path=":memory:")
 evidence_store = EvidenceStore(":memory:")
+scope = Scope(allowed_specialists={"report_writer"})
 conductor = Conductor(evidence_store, scope)
 result = run_cortex_acceptance(
     events,
