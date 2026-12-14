@@ -51,6 +51,7 @@ visual = [
     "transformers>=4.44",
     "accelerate>=0.33",
     "torch>=2.4",
+    "safetensors>=0.4",
     "Pillow>=10",
     "numpy>=1.24",
     "opencv-python>=4.8",
