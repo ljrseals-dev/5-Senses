@@ -138,7 +138,11 @@ class ProvenanceLedger:
         self._conn.execute("PRAGMA busy_timeout = 5000")
         self._conn.execute("PRAGMA synchronous = FULL")
         self._create_schema()
-        self.verify()
+        try:
+            self.verify()
+        except Exception:
+            self._conn.close()
+            raise
 
     def _create_schema(self) -> None:
         self._conn.executescript(
