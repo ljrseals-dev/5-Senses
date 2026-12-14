@@ -33,7 +33,8 @@ def test_reports_only_explicitly_compared_disagreement_as_unresolved() -> None:
     assert len(report.disagreements) == 1
     item = report.disagreements[0]
     assert item.feature_key == "declared_state"
-    assert item.observations == (("vision-1", "open"), ("audio-1", "closed"))
+    # The temporal aligner orders equal-time events deterministically by ID.
+    assert item.observations == (("audio-1", "closed"), ("vision-1", "open"))
     assert item.status == "UNRESOLVED"
     assert item.truth_status == "UNKNOWN"
     assert item.confidence is None
