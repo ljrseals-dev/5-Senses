@@ -20,7 +20,8 @@ def test_provider_modes_can_use_injected_provider():
     answer = engine.ask("An unmatched question with no expert rule", mode="HYBRID")
 
     assert answer.mode == "HYBRID"
-    assert answer.truth_status == "CONSENSUS"
+    assert answer.truth_status == "UNKNOWN"
+    assert answer.provider_declared_truth_status == "CONSENSUS"
     assert answer.classical is False
     assert len(answer.evidence) >= 1
 
@@ -70,3 +71,33 @@ def test_mode_provider_permissions_are_explicit():
     assert get_mode("RESEARCH").allows_provider is True
     assert get_mode("AUDIT").allows_provider is True
     assert get_mode("HYBRID").allows_provider is True
+
+
+@pytest.mark.parametrize("declared", ["OFFICIAL", "CONSENSUS", "PLAUSIBLE", "SPECULATIVE"])
+def test_provider_cannot_self_promote_system_truth_status(declared):
+    provider = CallableProvider(
+        lambda _system, _user: (
+            "Generated claim [OFFICIAL].\\n"
+            f"TRUTH_STATUS: {declared}"
+        )
+    )
+    answer = Engine(provider=provider).ask(
+        "An unmatched question with no expert rule", mode="HYBRID"
+    )
+
+    assert answer.truth_status == "UNKNOWN"
+    assert answer.provider_declared_truth_status == declared
+    assert "TRUTH_STATUS" not in answer.answer
+
+
+def test_provider_tag_markers_alone_do_not_establish_system_truth_status():
+    provider = CallableProvider(
+        lambda _system, _user: "Generated claim [OFFICIAL] [CONSENSUS]."
+    )
+    answer = Engine(provider=provider).ask(
+        "An unmatched question with no expert rule", mode="HYBRID"
+    )
+
+    assert answer.truth_status == "UNKNOWN"
+    assert answer.provider_declared_truth_status is None
+    assert len(answer.evidence) == 2
