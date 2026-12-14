@@ -110,7 +110,7 @@ retain the upstream license notice when using that code.
   checkpoints can take time.
 - A seed is supplied to the Diffusers generator. Bit-identical output across
   different GPU models, drivers, library versions, and kernels is not
-  ѕguaranteed.
+  guaranteed.
 - Sensor noise uses a fixed seed and restores NumPy's prior global RNG state.
 - Requested sensor effects fail closed if the local source checkout is absent.
 - This pipeline is not evidence that a generated aircraft is physically
