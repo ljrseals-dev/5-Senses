@@ -144,7 +144,8 @@ class VerifiedLlamaCppServerProvider:
             or parsed.fragment
         ):
             raise ValueError(
-                "base_url must use http://127.0.0.1:PORT or http://[::1]:PORT; "
+                "base_url must be a loopback URL using http://127.0.0.1:PORT "
+                "or http://[::1]:PORT; "
                 "remote hosts, credentials, query, and fragments are rejected"
             )
         prefix = parsed.path.rstrip("/")
