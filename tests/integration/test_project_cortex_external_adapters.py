@@ -7,6 +7,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
+# The standard 5-Senses test environment intentionally has no cross-repo
+# dependencies. Skip here unless the dedicated pinned integration lane installs them.
+pytest.importorskip("senses_memory.agent")
+pytest.importorskip("evidence.cortex")
+pytest.importorskip("orchestration.cortex")
+
 from body_of_secrets.cortex.acceptance import run_cortex_acceptance
 from body_of_secrets.sensory.events import SensoryEvent
 from senses_memory.agent import MemoryAgent
