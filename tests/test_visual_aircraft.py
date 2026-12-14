@@ -65,6 +65,11 @@ def test_artifact_manifest_rejects_empty_directory(tmp_path) -> None:
         artifact_manifest(tmp_path)
 
 
+def test_model_directory_accepts_local_safetensors(tmp_path) -> None:
+    (tmp_path / "model.safetensors").write_bytes(b"test-weights")
+    assert _local_directory(tmp_path, "FLUX model") == tmp_path.resolve()
+
+
 def test_model_directory_requires_safetensors(tmp_path) -> None:
     with pytest.raises(ValueError, match="safetensors"):
         _local_directory(tmp_path, "FLUX model")
