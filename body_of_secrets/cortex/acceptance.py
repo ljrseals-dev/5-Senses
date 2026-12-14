@@ -6,6 +6,7 @@ adapters. It never imports the memory-agent or Apple Cider repositories.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Any, Callable, Iterable, Mapping
 
 from body_of_secrets.brain.sensory_evidence import SensoryEvidence, ingest_sensory_event
@@ -23,6 +24,7 @@ from body_of_secrets.sensory.temporal_alignment import (
 EventInput = SensoryEvent | Mapping[str, Any]
 EventAdapter = Callable[[dict[str, Any]], Any]
 WorkOrderAdapter = Callable[[list[str]], Any]
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 @dataclass(frozen=True)
@@ -104,7 +106,7 @@ def run_cortex_acceptance(
         digest = _read_field(receipt, "sha256")
         if not isinstance(evidence_id, str) or not evidence_id.strip():
             raise ValueError("evidence adapter must return a non-empty evidence_id")
-        if not isinstance(digest, str) or len(digest) != 64:
+        if not isinstance(digest, str) or not _SHA256_RE.fullmatch(digest):
             raise ValueError("evidence adapter must return a SHA-256 envelope digest")
         evidence_ids.append(evidence_id)
 
