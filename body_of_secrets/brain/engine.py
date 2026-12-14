@@ -8,6 +8,7 @@ RESEARCH, AUDIT, and HYBRID may use an explicitly permitted provider.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from body_of_secrets import __version__, __disclaimer__
 from body_of_secrets.archive import Archive
@@ -16,7 +17,7 @@ from .evidence import Evidence, extract_evidence
 from .modes import get_mode
 from .prompts import build_system, build_user_message
 from .providers import LLMProvider, default_provider
-from .truth_status import reconcile, strip_status_line
+from .truth_status import parse_declared_status, reconcile, strip_status_line
 
 
 @dataclass
@@ -25,8 +26,11 @@ class Answer:
     mode: str
     answer: str
     subject: str | None
+    # Parsed tag markers are metadata, not independently validated source evidence.
     evidence: list[Evidence] = field(default_factory=list)
     truth_status: str = "UNKNOWN"
+    provider_declared_truth_status: str | None = None
+    provider_provenance: dict[str, Any] = field(default_factory=dict)
     sources: list[str] = field(default_factory=list)
     disclaimer: str = __disclaimer__
     version: str = __version__
@@ -165,8 +169,16 @@ class Engine:
         system = build_system(mode_spec)
         user = build_user_message(question, context=context, subject=subject)
         raw = provider.complete(system, user)
+        raw_provenance = getattr(provider, "artifact_provenance", None)
+        provider_provenance = (
+            dict(raw_provenance) if isinstance(raw_provenance, dict) else {}
+        )
 
-        truth = reconcile(raw)
+        # Provider output cannot establish its own epistemic status. Preserve any
+        # declared label for audit, but keep the system truth status UNKNOWN until
+        # independent provenance-bearing evidence is reviewed.
+        declared_status = parse_declared_status(raw)
+        truth = "UNKNOWN"
         clean = strip_status_line(raw)
         evidence = extract_evidence(raw)
 
@@ -177,6 +189,8 @@ class Engine:
             subject=subject,
             evidence=evidence,
             truth_status=truth,
+            provider_declared_truth_status=declared_status,
+            provider_provenance=provider_provenance,
             sources=sources,
             classical=False,
         )
