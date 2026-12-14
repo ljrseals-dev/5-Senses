@@ -256,7 +256,9 @@ class ProvenanceLedger:
         if not isinstance(actor, str) or not actor.strip():
             raise ValueError("actor must be a non-empty string")
 
-        event_id = event.get("event_id") or str(uuid.uuid4())
+        event_id = event.get("event_id")
+        if event_id is None:
+            event_id = str(uuid.uuid4())
         if not isinstance(event_id, str) or not event_id.strip():
             raise ValueError("event_id must be a non-empty string")
         created_at = _parse_timestamp(event.get("created_at"))
@@ -280,6 +282,13 @@ class ProvenanceLedger:
             raise ValueError("evidence_refs must be a list of non-empty strings")
         if len(evidence_refs) != len(set(evidence_refs)):
             raise ValueError("evidence_refs must not contain duplicates")
+
+        for state_field in ("lifecycle_state", "approval_state"):
+            state_value = event.get(state_field)
+            if state_value is not None and (
+                not isinstance(state_value, str) or not state_value.strip()
+            ):
+                raise ValueError(f"{state_field} must be a non-empty string or null")
 
         redacted_details = _redact(dict(details))
         redacted_provider = _redact(dict(provider_provenance))
