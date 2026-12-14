@@ -40,3 +40,10 @@ leave the system status UNKNOWN. The provider's declared label remains
 available as separate metadata.
 
 This boundary does not claim that all source-evidence evaluation is complete.
+
+Provider-backed answers also carry a copy of an adapter's optional
+`artifact_provenance` mapping in `Answer.provider_provenance`. This allows a
+verified local provider to associate model/artifact identity and the weight
+SHA-256 with the answer object. It is in-memory answer metadata, not a durable
+append-only provenance ledger; persistence and restart verification remain a
+separate milestone.
