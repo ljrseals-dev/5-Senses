@@ -1,0 +1,33 @@
+name: MSD MusicNN loader verification
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "body_of_secrets/sensory/musicnn_msd.py"
+      - "tests/test_musicnn_loader.py"
+      - "pyproject.toml"
+      - ".github/workflows/musicnn-loader.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  loader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install package, PyTorch, and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,musicnn]"
+      - name: Compile package
+        run: python -m compileall -q body_of_secrets
+      - name: Run local checkpoint loader tests
+        run: python -m pytest -q tests/test_musicnn_loader.py
+      - name: Lint loader implementation and tests
+        run: ruff check body_of_secrets/sensory/musicnn_msd.py tests/test_musicnn_loader.py
