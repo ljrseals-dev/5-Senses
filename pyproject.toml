@@ -46,6 +46,15 @@ dev = [
     "mypy>=1.8",
 ]
 compression = ["numpy>=1.24"]
+visual = [
+    "diffusers>=0.32",
+    "transformers>=4.44",
+    "accelerate>=0.33",
+    "torch>=2.4",
+    "Pillow>=10",
+    "numpy>=1.24",
+    "opencv-python>=4.8",
+]
 all = [
     "body-of-secrets[openai,anthropic,dev]",
 ]
