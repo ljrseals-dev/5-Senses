@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/symbolic-music-learning"]
+    branches: [main, "feat/symbolic-music-learning", "integration/**"]
 
 permissions:
   contents: read
