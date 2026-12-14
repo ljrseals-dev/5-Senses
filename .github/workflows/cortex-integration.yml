@@ -1,0 +1,52 @@
+name: Cortex external adapter integration
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  external-adapters:
+    name: Python ${{ matrix.python-version }} live adapter integration
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Check out 5-Senses
+        uses: actions/checkout@v5
+
+      - name: Check out pinned Memory Agent adapter
+        uses: actions/checkout@v5
+        with:
+          repository: ljrseals-dev/hierarchical-memory-agent
+          ref: 332679fbaa76ab4d9e5716b0d4ea164db35eaeef
+          path: external/hierarchical-memory-agent
+
+      - name: Check out pinned Apple Cider bridge
+        uses: actions/checkout@v5
+        with:
+          repository: ljrseals-dev/apple-cider
+          ref: c1bf10b5f07320f89e23934d739bff2f25636974
+          path: external/apple-cider
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install all three repositories at pinned revisions
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" \
+            -e external/hierarchical-memory-agent \
+            -e external/apple-cider
+
+      - name: Run live cross-repository adapter tests
+        run: python -m pytest -q tests/integration/test_project_cortex_external_adapters.py
