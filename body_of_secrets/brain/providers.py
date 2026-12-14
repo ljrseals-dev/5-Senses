@@ -202,6 +202,32 @@ def default_provider() -> LLMProvider:
 
     if preferred == "llama_ttf":
         return HarfBuzzWasmProvider()
+    if preferred == "llama_cpp_server":
+        required = {
+            "BOS_LLAMA_CPP_MANIFEST": SETTINGS.llama_cpp_manifest,
+            "BOS_LLAMA_CPP_MODEL_PATH": SETTINGS.llama_cpp_model_path,
+            "BOS_LLAMA_CPP_ARTIFACT_ID": SETTINGS.llama_cpp_artifact_id,
+            "BOS_LLAMA_CPP_TRUSTED_SHA256": SETTINGS.llama_cpp_trusted_sha256,
+            "BOS_LLAMA_CPP_SERVED_MODEL_ID": SETTINGS.llama_cpp_served_model_id,
+        }
+        missing = [name for name, value in required.items() if not value]
+        if missing:
+            raise RuntimeError(
+                "BOS_PROVIDER=llama_cpp_server requires: " + ", ".join(missing)
+            )
+        from body_of_secrets.brain.llama_cpp_provider import VerifiedLlamaCppServerProvider
+
+        return VerifiedLlamaCppServerProvider(
+            manifest_path=SETTINGS.llama_cpp_manifest,
+            model_path=SETTINGS.llama_cpp_model_path,
+            artifact_id=SETTINGS.llama_cpp_artifact_id,
+            trusted_sha256=SETTINGS.llama_cpp_trusted_sha256,
+            served_model_id=SETTINGS.llama_cpp_served_model_id,
+            base_url=SETTINGS.llama_cpp_base_url,
+            max_tokens=SETTINGS.llama_cpp_max_tokens,
+            temperature=SETTINGS.llama_cpp_temperature,
+            timeout=SETTINGS.llama_cpp_timeout,
+        )
     if preferred == "offline_cpp":
         if not SETTINGS.offline_cpp_library or not SETTINGS.offline_cpp_model:
             raise RuntimeError(
