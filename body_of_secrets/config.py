@@ -27,6 +27,15 @@ class Settings:
     offline_cpp_max_tokens: int
     offline_cpp_context_limit: int | None
     offline_cpp_threads: int
+    llama_cpp_manifest: str | None
+    llama_cpp_model_path: str | None
+    llama_cpp_artifact_id: str | None
+    llama_cpp_trusted_sha256: str | None
+    llama_cpp_served_model_id: str | None
+    llama_cpp_base_url: str
+    llama_cpp_max_tokens: int
+    llama_cpp_temperature: float
+    llama_cpp_timeout: float
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -49,6 +58,17 @@ class Settings:
                 if os.getenv("BOS_OFFLINE_CPP_CONTEXT_LIMIT") else None
             ),
             offline_cpp_threads=int(os.getenv("BOS_OFFLINE_CPP_THREADS", "1")),
+            llama_cpp_manifest=os.getenv("BOS_LLAMA_CPP_MANIFEST"),
+            llama_cpp_model_path=os.getenv("BOS_LLAMA_CPP_MODEL_PATH"),
+            llama_cpp_artifact_id=os.getenv("BOS_LLAMA_CPP_ARTIFACT_ID"),
+            llama_cpp_trusted_sha256=os.getenv("BOS_LLAMA_CPP_TRUSTED_SHA256"),
+            llama_cpp_served_model_id=os.getenv("BOS_LLAMA_CPP_SERVED_MODEL_ID"),
+            llama_cpp_base_url=os.getenv(
+                "BOS_LLAMA_CPP_BASE_URL", "http://127.0.0.1:8080/v1"
+            ),
+            llama_cpp_max_tokens=int(os.getenv("BOS_LLAMA_CPP_MAX_TOKENS", "512")),
+            llama_cpp_temperature=float(os.getenv("BOS_LLAMA_CPP_TEMPERATURE", "0.2")),
+            llama_cpp_timeout=float(os.getenv("BOS_LLAMA_CPP_TIMEOUT", "120")),
         )
 
 
