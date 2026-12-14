@@ -63,15 +63,19 @@ body-of-secrets ngram --train data/sample_corpus/hopfield_notes.txt --generate
 ## Anatomical Architecture
 
 | Subsystem     | Responsibility                                      | Status      |
-|---------------|-----------------------------------------------------|-------------|
+|---------------|------------------------------------------------------|-------------|
 | **Brain**     | Language + reasoning + expert logic                 | Working     |
 | **Memory**    | Associative / key-value store                       | Working     |
 | **Archive**   | Local documents + BM25 + provenance                 | Working     |
 | **Expert**    | Rule engine (classical AI + verified origin facts)  | Working     |
 | **Language**  | n-gram statistical models                           | Working     |
-| **Neural**    | Hopfield network + minimal MLP                      | Working     |
-| **Eyes / Ears** | Sensory (documents / speech)                      | Placeholder |
+| **Neural**    | Hopfield network + minimal MLP                       | Working     |
+| **Eyes / Ears** | Sensory (documents / speech)                       | Placeholder |
 | **Spine / Blood / Heart / Soul** | Governance, provenance, integrity, ethics | Partial / Present |
+
+The optional visual aircraft pipeline is an experimental provider under
+`body_of_secrets.visual.aircraft`; it does not change the core subsystem
+status or load generative models during ordinary package imports.
 
 ---
 
@@ -80,6 +84,33 @@ body-of-secrets ngram --train data/sample_corpus/hopfield_notes.txt --generate
 - Classical AI notes: Hopfield, Kohonen SOM, Parallel Distributed Processing
 - Verified scientific consensus notes: West Nile virus, HIV/AIDS origins, SARS-CoV-2 origins
 - **Encyclopaedia Britannica, 11th Edition, Volume 4 Part 3** (Project Gutenberg public-domain text, sourced via andrehacker/mapred testdata)
+
+---
+
+## Optional visual aircraft pipeline
+
+Install the isolated visual dependencies only when this capability is needed:
+
+```bash
+pip install -e ".[visual]"
+```
+
+Provision FLUX.1-schnell and AircraftFLUX-LoRA locally, then call
+`body_of_secrets.visual.aircraft.run_aircraft_pipeline`. The integration
+accepts local artifact directories only, records SHA-256 model/LoRA manifests,
+and supports explicit output dimensions and seeds. It does not download model
+weights or fall back to a remote provider.
+
+Lens and sensor perturbations are separately opt-in and require a locally
+inspected checkout of
+[sim-to-real-sensor-perturbation](https://github.com/adampjan/sim-to-real-sensor-perturbation).
+The generated image and JSON sidecar distinguish requested effects from those
+actually applied.
+
+See [the aircraft pipeline guide](docs/VISUAL-AIRCRAFT.md) for setup,
+provenance, limitations, and an executable example. This experimental image
+pipeline does not establish physical aircraft accuracy or replace real
+photographic validation.
 
 ---
 
