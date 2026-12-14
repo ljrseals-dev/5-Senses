@@ -9,21 +9,28 @@ from pathlib import Path
 
 import pytest
 
-# The standard 5-Senses test environment intentionally has no cross-repo
-# dependencies. Skip here unless the dedicated pinned integration lane installs them.
-pytest.importorskip("senses_memory.agent")
-pytest.importorskip("evidence.cortex")
-pytest.importorskip("orchestration.cortex")
-
 from body_of_secrets.cortex.acceptance import run_cortex_acceptance
 from body_of_secrets.sensory.events import SensoryEvent
-from senses_memory.agent import MemoryAgent
-from evidence.cortex import ingest_cortex_event
-from evidence.store import EvidenceStore
-from orchestration.conductor import Conductor
-from orchestration.cortex import stage_cortex_work_order
-from orchestration.scope import Scope
-from orchestration.work_order import WOState
+
+
+def _load_external_adapters():
+    """Load optional cross-repository APIs only in the pinned integration lane."""
+    memory_agent = pytest.importorskip("senses_memory.agent").MemoryAgent
+    evidence_cortex = pytest.importorskip("evidence.cortex")
+    evidence_store = pytest.importorskip("evidence.store")
+    conductor = pytest.importorskip("orchestration.conductor")
+    orchestration_cortex = pytest.importorskip("orchestration.cortex")
+    scope = pytest.importorskip("orchestration.scope")
+    work_order = pytest.importorskip("orchestration.work_order")
+    return (
+        memory_agent,
+        evidence_cortex.ingest_cortex_event,
+        evidence_store.EvidenceStore,
+        conductor.Conductor,
+        orchestration_cortex.stage_cortex_work_order,
+        scope.Scope,
+        work_order.WOState,
+    )
 
 
 def _events() -> list[SensoryEvent]:
@@ -56,6 +63,7 @@ def _events() -> list[SensoryEvent]:
 
 
 def test_real_memory_and_apple_cider_adapters_are_bound(tmp_path: Path) -> None:
+    (MemoryAgent, ingest_cortex_event, EvidenceStore, Conductor, stage_cortex_work_order, Scope, WOState) = _load_external_adapters()
     memory = MemoryAgent(db_path=str(tmp_path / "memory.sqlite"))
     evidence = EvidenceStore(str(tmp_path / "evidence.sqlite"))
     scope = Scope(allowed_specialists={"report_writer"})
@@ -122,6 +130,7 @@ def test_real_memory_and_apple_cider_adapters_are_bound(tmp_path: Path) -> None:
 def test_real_memory_adapter_remains_inactive_without_explicit_opt_in(
     tmp_path: Path,
 ) -> None:
+    (MemoryAgent, ingest_cortex_event, EvidenceStore, Conductor, stage_cortex_work_order, Scope, WOState) = _load_external_adapters()
     memory = MemoryAgent(db_path=str(tmp_path / "memory-opt-out.sqlite"))
     evidence = EvidenceStore(str(tmp_path / "evidence-opt-out.sqlite"))
     conductor = Conductor(evidence, Scope(allowed_specialists={"report_writer"}))
