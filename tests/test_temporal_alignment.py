@@ -54,7 +54,7 @@ def test_same_modality_bucket_is_not_cross_modal_association() -> None:
     result = align_cross_modal_events(
         [
             event("audio-1", "audio", "2026-12-14T12:00:00Z"),
-            event("audio-2", "audio", "2026-12-14T12:00:00.2Z"),
+            event("audio-2", "audio", "2026-12-14T12:00:00.200Z"),
         ],
         window_seconds=1.0,
     )
