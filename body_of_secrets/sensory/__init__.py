@@ -1,1 +1,5 @@
-"""Sensory subsystem — Eyes (documents/images) and Ears (speech/audio) — placeholder."""
+"""Sensory subsystem contracts and adapters."""
+
+from .events import SCHEMA_VERSION, SensoryEvent
+
+__all__ = ["SCHEMA_VERSION", "SensoryEvent"]
