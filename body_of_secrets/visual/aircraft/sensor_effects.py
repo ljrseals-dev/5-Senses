@@ -2,6 +2,7 @@
 from __future__ import annotations
 import importlib.util
 import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -10,6 +11,7 @@ import numpy as np
 
 UPSTREAM_REPOSITORY = "https://github.com/adampjan/sim-to-real-sensor-perturbation"
 UPSTREAM_INSPECTED_COMMIT = "285f42f025e6e25a5c8980d5e3ff46afce67bee6"
+_NUMPY_RNG_LOCK = threading.Lock()
 
 @dataclass(frozen=True)
 class LensProfile:
@@ -72,12 +74,15 @@ def apply_validated_sensor_noise(image_bgr: np.ndarray, perturbation_root: str |
     module = _load_upstream_module(perturbation_root, "sensor_noise.py", "_bos_upstream_sensor_noise")
     noise_type: Any = getattr(module, "SensorNoise")
     noise = noise_type(model="poisson-gaussian", pg_a=pg_a, pg_b=pg_b)
-    state = np.random.get_state()
-    try:
-        np.random.seed(seed)
-        output = noise.applyNoise(image_bgr.copy())
-    finally:
-        np.random.set_state(state)
+    # The upstream API uses NumPy's process-global RNG; serialize our calls and
+    # restore its state so this adapter does not leak its seed to other callers.
+    with _NUMPY_RNG_LOCK:
+        state = np.random.get_state()
+        try:
+            np.random.seed(seed)
+            output = noise.applyNoise(image_bgr.copy())
+        finally:
+            np.random.set_state(state)
     if not isinstance(output, np.ndarray) or output.shape != image_bgr.shape:
         raise RuntimeError("Upstream sensor-noise model returned an invalid image shape.")
     if output.dtype != np.uint8:
