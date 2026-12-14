@@ -6,8 +6,6 @@ trusted checkpoint.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime, timezone
 import hashlib
 import json
 import math
@@ -15,7 +13,10 @@ import re
 import sqlite3
 import threading
 import uuid
-from typing import Any, Mapping
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
 
 
 SCHEMA_VERSION = "provenance.event.v1"
@@ -275,9 +276,10 @@ class ProvenanceLedger:
             raise ValueError("provider_provenance must be an object")
 
         config_sha256 = event.get("config_sha256")
-        if config_sha256 is not None:
-            if not isinstance(config_sha256, str) or not _SHA256.fullmatch(config_sha256):
-                raise ValueError("config_sha256 must be lowercase SHA-256 hex")
+        if config_sha256 is not None and (
+            not isinstance(config_sha256, str) or not _SHA256.fullmatch(config_sha256)
+        ):
+            raise ValueError("config_sha256 must be lowercase SHA-256 hex")
 
         evidence_refs = event.get("evidence_refs", [])
         if not isinstance(evidence_refs, list) or any(
