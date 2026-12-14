@@ -27,8 +27,10 @@ remaining visual extra without replacing that build.
 Obtain FLUX.1-schnell and AircraftFLUX-LoRA separately, review their model
 cards and licenses, and place complete artifacts in local directories. The
 pipeline accepts filesystem directories, not Hub IDs. The FLUX directory must
-contain a Diffusers pipeline layout. The LoRA directory must contain weights
-supported by the installed Diffusers version.
+contain a Diffusers pipeline layout and safetensors weights; pickle-capable
+checkpoint suffixes such as .bin, .pt, and .ckpt are rejected. The LoRA
+directory must contain exactly one safetensors weight file supported by the
+installed Diffusers version.
 
 No weights are committed. The output sidecar records SHA-256 manifests of the
 actual local model and LoRA files.
