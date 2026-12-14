@@ -164,7 +164,8 @@ def test_provider_requires_independent_digest_pin_to_match_manifest(tmp_path, lo
 def test_provider_rejects_artifact_hash_mismatch(tmp_path, local_server):
     base_url, _requests, _handler = local_server
     manifest, model, digest = _write_artifact(tmp_path)
-    model.write_bytes(b"tampered after manifest creation")
+    original = model.read_bytes()
+    model.write_bytes(b"X" + original[1:])
     with pytest.raises(RuntimeError, match="SHA-256 mismatch"):
         _provider(manifest, model, digest, base_url)
 
