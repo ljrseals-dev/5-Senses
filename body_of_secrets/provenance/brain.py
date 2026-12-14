@@ -6,7 +6,8 @@ answer text, treats generated labels as truth, or writes to Memory/Archive.
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from .ledger import LedgerRecord, ProvenanceLedger
 
