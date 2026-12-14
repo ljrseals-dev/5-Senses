@@ -8,6 +8,7 @@ RESEARCH, AUDIT, and HYBRID may use an explicitly permitted provider.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from body_of_secrets import __version__, __disclaimer__
 from body_of_secrets.archive import Archive
@@ -29,6 +30,7 @@ class Answer:
     evidence: list[Evidence] = field(default_factory=list)
     truth_status: str = "UNKNOWN"
     provider_declared_truth_status: str | None = None
+    provider_provenance: dict[str, Any] = field(default_factory=dict)
     sources: list[str] = field(default_factory=list)
     disclaimer: str = __disclaimer__
     version: str = __version__
@@ -167,6 +169,10 @@ class Engine:
         system = build_system(mode_spec)
         user = build_user_message(question, context=context, subject=subject)
         raw = provider.complete(system, user)
+        raw_provenance = getattr(provider, "artifact_provenance", None)
+        provider_provenance = (
+            dict(raw_provenance) if isinstance(raw_provenance, dict) else {}
+        )
 
         # Provider output cannot establish its own epistemic status. Preserve any
         # declared label for audit, but keep the system truth status UNKNOWN until
@@ -184,6 +190,7 @@ class Engine:
             evidence=evidence,
             truth_status=truth,
             provider_declared_truth_status=declared_status,
+            provider_provenance=provider_provenance,
             sources=sources,
             classical=False,
         )
