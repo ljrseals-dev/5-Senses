@@ -57,3 +57,37 @@ adapters to exercise the contract boundaries. It validates orchestration
 behavior, not a live multi-repository runtime. Full integration validation
 requires the integrating application to bind the actual memory and Apple Cider
 adapters and run their own repository CI.
+
+## Example binding in an integrating application
+
+The following illustrates the adapter wiring without making these imports
+dependencies of 5-Senses:
+
+```python
+from body_of_secrets.cortex import run_cortex_acceptance
+from senses_memory.agent import MemoryAgent
+from evidence.cortex import ingest_cortex_event
+from orchestration.cortex import stage_cortex_work_order
+
+memory = MemoryAgent(db_path=":memory:")
+evidence_store = EvidenceStore(":memory:")
+conductor = Conductor(evidence_store, scope)
+result = run_cortex_acceptance(
+    events,
+    comparison_keys=("shared_state",),
+    memory_ingest=memory.on_sensory_event,
+    enable_memory_ingest=True,  # explicit consent to persist sensory metadata
+    evidence_ingest=lambda event: ingest_cortex_event(
+        evidence_store, event, evidence_payload_ref="evidence/cortex-events"
+    ),
+    stage_work_order=lambda evidence_ids: stage_cortex_work_order(
+        conductor, "report_writer", evidence_ids
+    ),
+)
+assert result.work_order.state.value == "created"
+```
+
+The importing application must provide its own configured `EvidenceStore`,
+`Conductor`, `Scope`, and registry-approved specialist. The snippet is a
+wiring example, not a claim that these separate packages are installed or
+tested together by this repository's CI.
