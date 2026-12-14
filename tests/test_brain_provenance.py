@@ -6,11 +6,12 @@ from body_of_secrets.provenance.brain import record_provider_answer
 
 
 class Provider:
-    artifact_provenance = {
-        "backend": "llama.cpp",
-        "artifact_sha256": "a" * 64,
-        "runtime_loaded_bytes_attested": False,
-    }
+    def __init__(self):
+        self.artifact_provenance = {
+            "backend": "llama.cpp",
+            "artifact_sha256": "a" * 64,
+            "runtime_loaded_bytes_attested": False,
+        }
 
 
 def test_provider_answer_is_hashed_and_remains_unapproved(tmp_path):
