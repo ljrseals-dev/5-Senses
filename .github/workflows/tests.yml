@@ -1,7 +1,7 @@
 name: Python tests and lint
 on:
   push:
-    branches: [main, "fix/**", "boy-scout/**"]
+    branches: [main, "fix/**", "boy-scout/**", "apple-cider/5-senses-autonomous-build"]
   pull_request:
   workflow_dispatch:
 permissions:
