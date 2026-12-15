@@ -1,0 +1,1061 @@
+{
+  "schema_version": "apple-cider.repository-inventory/v1",
+  "project": "BODY OF SECRETS",
+  "repository": "ljrseals-dev/5-Senses",
+  "inspected_at_utc": "2026-12-15",
+  "target_main_sha": "e2310cffcdaa5bc9556fc694a02c1570f35d12c2",
+  "working_branch": "apple-cider/5-senses-autonomous-build",
+  "working_branch_start_sha": "e2310cffcdaa5bc9556fc694a02c1570f35d12c2",
+  "inspection_scope": "Git tree at exact target main SHA; source, tests, docs, workflows, data and project configuration inventoried by path. File presence does not prove runtime correctness.",
+  "tree_truncated": false,
+  "file_count": 149,
+  "implementation_status_vocabulary": [
+    "IMPLEMENTED",
+    "IMPLEMENTED_NOT_VERIFIED",
+    "PARTIAL",
+    "PLACEHOLDER",
+    "MISSING",
+    "BLOCKED"
+  ],
+  "subsystem_assessment": [
+    {
+      "name": "Brain / reasoning / evidence",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "evidence": [
+        "body_of_secrets/brain/engine.py",
+        "body_of_secrets/brain/evidence.py",
+        "body_of_secrets/brain/modes.py",
+        "body_of_secrets/brain/providers.py",
+        "body_of_secrets/brain/truth_status.py",
+        "tests/test_engine.py",
+        "tests/test_evidence.py",
+        "tests/test_modes.py"
+      ],
+      "note": "Classical-first engine, provider boundary and truth-status code are present; independent end-to-end validation is outstanding."
+    },
+    {
+      "name": "Archive / BM25 retrieval",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "evidence": [
+        "body_of_secrets/archive/store.py",
+        "tests/test_archive.py"
+      ],
+      "note": "Archive store and tests are present; retrieval quality, corpus integrity and citations require measured validation."
+    },
+    {
+      "name": "Associative memory",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "evidence": [
+        "body_of_secrets/memory/store.py",
+        "tests/test_memory.py"
+      ],
+      "note": "Persistent memory implementation and tests are present; recovery, corruption, deduplication and provenance tests need review."
+    },
+    {
+      "name": "Classical neural",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "evidence": [
+        "body_of_secrets/neural/mlp.py",
+        "body_of_secrets/neural/hopfield.py",
+        "tests/test_neural.py"
+      ],
+      "note": "MLP and Hopfield modules are present; numerical and mathematical acceptance requires independent reproducible checks."
+    },
+    {
+      "name": "Expert systems",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "evidence": [
+        "body_of_secrets/expert/rules.py",
+        "tests/test_expert.py"
+      ],
+      "note": "Rule engine code and tests are present; conflict handling and full provenance chain need verification."
+    },
+    {
+      "name": "Statistical language",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "evidence": [
+        "body_of_secrets/language/ngram.py",
+        "tests/test_language.py"
+      ],
+      "note": "N-gram language model and tests are present; reproducibility and held-out evaluation remain to be measured."
+    },
+    {
+      "name": "Music and multimodal representation",
+      "status": "PARTIAL",
+      "evidence": [
+        "body_of_secrets/music/encoder.py",
+        "body_of_secrets/music/tokens.py",
+        "body_of_secrets/music/training.py",
+        "body_of_secrets/music/validator.py",
+        "body_of_secrets/music/snapshots.py",
+        "tests/test_music.py",
+        "docs/SYMBOLIC_MUSIC_LEARNING.md"
+      ],
+      "note": "Music learning components exist. A shared byte-level text/MIDI representation, marker ablation and file-held-out experiments are not established by this inventory."
+    },
+    {
+      "name": "Eyes and Ears sensory adapters",
+      "status": "PARTIAL",
+      "evidence": [
+        "body_of_secrets/sensory/events.py",
+        "body_of_secrets/sensory/temporal_alignment.py",
+        "body_of_secrets/sensory/conflict_reporting.py",
+        "body_of_secrets/sensory/musicnn_events.py",
+        "docs/PROJECT_CORTEX_EARS.md",
+        "docs/PROJECT_CORTEX_INTEGRATION.md"
+      ],
+      "note": "Versioned sensory event and alignment/reporting interfaces exist. Full Eyes adapter, local Whisper.cpp execution and capture integrations are not established."
+    },
+    {
+      "name": "Security and privacy",
+      "status": "PARTIAL",
+      "evidence": [
+        "body_of_secrets/security/",
+        "tests/test_security_boundaries.py",
+        "docs/PROJECT_CORTEX_INTEGRATION.md"
+      ],
+      "note": "Security package and boundary tests exist; complete dependency/model provenance, serialization and offline-boundary audit is outstanding."
+    },
+    {
+      "name": "Cortex acceptance and integration",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "evidence": [
+        "body_of_secrets/cortex/acceptance.py",
+        "tests/test_project_cortex_acceptance.py",
+        "docs/PROJECT_CORTEX_ACCEPTANCE_HARNESS.md"
+      ],
+      "note": "Dependency-injected acceptance harness is present; docs explicitly state that it does not prove live multi-repository runtime integration."
+    },
+    {
+      "name": "Scanning / scouting / corpora",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "evidence": [
+        "body_of_secrets/scan/",
+        "body_of_secrets/scouting/",
+        "tests/test_scan_models.py",
+        "tests/test_boy_scout_models.py",
+        "tests/test_boy_scout_integration.py"
+      ],
+      "note": "Scanning, corpus cleaning, acquisition and integrity modules have associated tests; full runtime behavior remains to be verified."
+    }
+  ],
+  "known_architecture_constraints": [
+    "Classical-first local execution; external LLM providers optional.",
+    "Provider isolation: domain logic must not import vendor SDKs.",
+    "Sensory event envelopes do not read payloads, open devices, or contact remote services.",
+    "Memory ingestion is opt-in in the Cortex acceptance harness.",
+    "No speech-triggered privileged writes or execution.",
+    "Truth statuses remain OFFICIAL, CONSENSUS, PLAUSIBLE, SPECULATIVE, UNKNOWN."
+  ],
+  "baseline": {
+    "current_session_tests": "NOT RUN",
+    "current_session_lint": "NOT RUN",
+    "historical_main_ci": [
+      {
+        "run_id": 49233411031,
+        "description": "Existing Python tests and lint workflow on target main, Python 3.10-3.12; previously observed successful."
+      },
+      {
+        "run_id": 49233411034,
+        "description": "Existing Python CI workflow on target main, Python 3.10-3.12; previously observed successful."
+      }
+    ],
+    "note": "Historical CI is not a substitute for a fresh run on the current working branch."
+  },
+  "files": [
+    {
+      "path": ".env.example",
+      "type": "blob",
+      "size": 446,
+      "mode": "100644"
+    },
+    {
+      "path": ".github",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": ".github/workflows",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": ".github/workflows/python-ci.yml",
+      "type": "blob",
+      "size": 2024,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "type": "blob",
+      "size": 1086,
+      "mode": "100644"
+    },
+    {
+      "path": ".gitignore",
+      "type": "blob",
+      "size": 698,
+      "mode": "100644"
+    },
+    {
+      "path": "5-Senses-main.zip",
+      "type": "blob",
+      "size": 979123,
+      "mode": "100644"
+    },
+    {
+      "path": "LICENSE",
+      "type": "blob",
+      "size": 1085,
+      "mode": "100644"
+    },
+    {
+      "path": "Makefile",
+      "type": "blob",
+      "size": 357,
+      "mode": "100644"
+    },
+    {
+      "path": "README.md",
+      "type": "blob",
+      "size": 3673,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/__init__.py",
+      "type": "blob",
+      "size": 299,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/archive",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/archive/__init__.py",
+      "type": "blob",
+      "size": 174,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/archive/store.py",
+      "type": "blob",
+      "size": 12639,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/brain",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/brain/__init__.py",
+      "type": "blob",
+      "size": 492,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/brain/engine.py",
+      "type": "blob",
+      "size": 6517,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/brain/evidence.py",
+      "type": "blob",
+      "size": 955,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/brain/modes.py",
+      "type": "blob",
+      "size": 3324,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/brain/offline_cpp_provider.py",
+      "type": "blob",
+      "size": 11463,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/brain/prompts.py",
+      "type": "blob",
+      "size": 1794,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/brain/providers.py",
+      "type": "blob",
+      "size": 8661,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/brain/sensory_evidence.py",
+      "type": "blob",
+      "size": 2451,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/brain/truth_status.py",
+      "type": "blob",
+      "size": 896,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/compression",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/compression/__init__.py",
+      "type": "blob",
+      "size": 74,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/compression/quantize.py",
+      "type": "blob",
+      "size": 2635,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/config.py",
+      "type": "blob",
+      "size": 1931,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/cortex",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/cortex/__init__.py",
+      "type": "blob",
+      "size": 178,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/cortex/acceptance.py",
+      "type": "blob",
+      "size": 4873,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/expert",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/expert/__init__.py",
+      "type": "blob",
+      "size": 200,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/expert/rules.py",
+      "type": "blob",
+      "size": 7187,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/interface",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/interface/__init__.py",
+      "type": "blob",
+      "size": 56,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/interface/cli.py",
+      "type": "blob",
+      "size": 10647,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/language",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/language/__init__.py",
+      "type": "blob",
+      "size": 126,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/language/ngram.py",
+      "type": "blob",
+      "size": 5331,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/memory",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/memory/__init__.py",
+      "type": "blob",
+      "size": 137,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/memory/store.py",
+      "type": "blob",
+      "size": 3817,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/music/__init__.py",
+      "type": "blob",
+      "size": 327,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/cli.py",
+      "type": "blob",
+      "size": 2609,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/corpus.py",
+      "type": "blob",
+      "size": 4313,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/encoder.py",
+      "type": "blob",
+      "size": 9158,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/hopfield.py",
+      "type": "blob",
+      "size": 5079,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/ngram.py",
+      "type": "blob",
+      "size": 4703,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/snapshots.py",
+      "type": "blob",
+      "size": 6123,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/teacher.py",
+      "type": "blob",
+      "size": 4948,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/tokens.py",
+      "type": "blob",
+      "size": 4441,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/training.py",
+      "type": "blob",
+      "size": 6746,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/music/validator.py",
+      "type": "blob",
+      "size": 1548,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/neural",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/neural/__init__.py",
+      "type": "blob",
+      "size": 218,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/neural/hopfield.py",
+      "type": "blob",
+      "size": 5011,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/neural/mlp.py",
+      "type": "blob",
+      "size": 4457,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/scan",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/scan/__init__.py",
+      "type": "blob",
+      "size": 263,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/scan/gate.py",
+      "type": "blob",
+      "size": 4685,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/scan/models.py",
+      "type": "blob",
+      "size": 2573,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/scouting",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/scouting/__init__.py",
+      "type": "blob",
+      "size": 78,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/scouting/cleaning.py",
+      "type": "blob",
+      "size": 15258,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/scouting/corpora.py",
+      "type": "blob",
+      "size": 5337,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/scouting/integration.py",
+      "type": "blob",
+      "size": 4226,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/scouting/integrity.py",
+      "type": "blob",
+      "size": 7906,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/scouting/models.py",
+      "type": "blob",
+      "size": 5809,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/security",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/security/__init__.py",
+      "type": "blob",
+      "size": 75,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/sensory",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "body_of_secrets/sensory/__init__.py",
+      "type": "blob",
+      "size": 553,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/sensory/conflict_reporting.py",
+      "type": "blob",
+      "size": 4676,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/sensory/events.py",
+      "type": "blob",
+      "size": 5587,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/sensory/musicnn_events.py",
+      "type": "blob",
+      "size": 3120,
+      "mode": "100644"
+    },
+    {
+      "path": "body_of_secrets/sensory/temporal_alignment.py",
+      "type": "blob",
+      "size": 4623,
+      "mode": "100644"
+    },
+    {
+      "path": "data",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "data/inventory",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "data/inventory/andrehacker_evidence.json",
+      "type": "blob",
+      "size": 1168303,
+      "mode": "100644"
+    },
+    {
+      "path": "data/inventory/historical_reference_works.json",
+      "type": "blob",
+      "size": 7321,
+      "mode": "100644"
+    },
+    {
+      "path": "data/sample_corpus",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "data/sample_corpus/encyclopedia",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "data/sample_corpus/encyclopedia/encyclopaedia-britannica-11th-vol4-part3.txt",
+      "type": "blob",
+      "size": 1945886,
+      "mode": "100644"
+    },
+    {
+      "path": "data/sample_corpus/hiv_origins.txt",
+      "type": "blob",
+      "size": 1615,
+      "mode": "100644"
+    },
+    {
+      "path": "data/sample_corpus/hopfield_notes.txt",
+      "type": "blob",
+      "size": 732,
+      "mode": "100644"
+    },
+    {
+      "path": "data/sample_corpus/kohonen_notes.txt",
+      "type": "blob",
+      "size": 584,
+      "mode": "100644"
+    },
+    {
+      "path": "data/sample_corpus/pdp_notes.txt",
+      "type": "blob",
+      "size": 703,
+      "mode": "100644"
+    },
+    {
+      "path": "data/sample_corpus/sarscov2_origins.txt",
+      "type": "blob",
+      "size": 1569,
+      "mode": "100644"
+    },
+    {
+      "path": "data/sample_corpus/west_nile_origins.txt",
+      "type": "blob",
+      "size": 1487,
+      "mode": "100644"
+    },
+    {
+      "path": "docs",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "docs/5_SENSES:_CREATING_A _CLASSICAL_AI_SYSTEM_WITH_NEURAL_MODELS.md",
+      "type": "blob",
+      "size": 79583,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/5_SENSES_CLASSICAL_AI_WITH_NEURAL_MODELS.md",
+      "type": "blob",
+      "size": 33327,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/5_SENSES_PART_II_ARCHITECTURE.md",
+      "type": "blob",
+      "size": 45685,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/5_SENSES_RESEARCH_THESIS.md",
+      "type": "blob",
+      "size": 32264,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/ANDREHACKER_SOURCE_AUDIT.md",
+      "type": "blob",
+      "size": 12867,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "type": "blob",
+      "size": 2989,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/BOY_SCOUT_CLEANING.md",
+      "type": "blob",
+      "size": 4945,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/BOY_SCOUT_CORPORA.md",
+      "type": "blob",
+      "size": 7171,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/BOY_SCOUT_INTEGRATION.md",
+      "type": "blob",
+      "size": 944,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/BOY_SCOUT_INTEGRITY.md",
+      "type": "blob",
+      "size": 844,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/BOY_SCOUT_MODELS.md",
+      "type": "blob",
+      "size": 1155,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/INGEST_SCAN_PREFLIGHT.md",
+      "type": "blob",
+      "size": 7575,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/INTEGRATION-OFFLINE-CPP.md",
+      "type": "blob",
+      "size": 4905,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/LLAMA-TTF-BRAIN.md",
+      "type": "blob",
+      "size": 3646,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/LLAMA-TTF-BRIDGE-SPEC.md",
+      "type": "blob",
+      "size": 10117,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PROJECT_CORTEX_ACCEPTANCE_HARNESS.md",
+      "type": "blob",
+      "size": 4161,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PROJECT_CORTEX_BRAIN_INGESTION.md",
+      "type": "blob",
+      "size": 1046,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PROJECT_CORTEX_CONFLICT_REPORTING.md",
+      "type": "blob",
+      "size": 1549,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PROJECT_CORTEX_EARS.md",
+      "type": "blob",
+      "size": 1222,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PROJECT_CORTEX_INTEGRATION.md",
+      "type": "blob",
+      "size": 5285,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PROJECT_CORTEX_TEMPORAL_ALIGNMENT.md",
+      "type": "blob",
+      "size": 1089,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/READING_LIST.md",
+      "type": "blob",
+      "size": 1287,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/SYMBOLIC_MUSIC_LEARNING.md",
+      "type": "blob",
+      "size": 3540,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/neural-compression-quantizer.md",
+      "type": "blob",
+      "size": 1957,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/sources",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "docs/sources/ANDREHACKER_SOURCES.md",
+      "type": "blob",
+      "size": 1517,
+      "mode": "100644"
+    },
+    {
+      "path": "pyproject.toml",
+      "type": "blob",
+      "size": 1683,
+      "mode": "100644"
+    },
+    {
+      "path": "tests",
+      "type": "tree",
+      "size": null,
+      "mode": "040000"
+    },
+    {
+      "path": "tests/test_archive.py",
+      "type": "blob",
+      "size": 9910,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_boy_scout_acquisition.py",
+      "type": "blob",
+      "size": 8704,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_boy_scout_clean_cli.py",
+      "type": "blob",
+      "size": 512,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_boy_scout_cleaning.py",
+      "type": "blob",
+      "size": 3704,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_boy_scout_corpora.py",
+      "type": "blob",
+      "size": 475,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_boy_scout_integration.py",
+      "type": "blob",
+      "size": 1298,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_boy_scout_integrity.py",
+      "type": "blob",
+      "size": 1003,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_boy_scout_models.py",
+      "type": "blob",
+      "size": 735,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_brain_sensory_evidence.py",
+      "type": "blob",
+      "size": 2643,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_conflict_reporting.py",
+      "type": "blob",
+      "size": 3788,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_engine.py",
+      "type": "blob",
+      "size": 2451,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "type": "blob",
+      "size": 961,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_expert.py",
+      "type": "blob",
+      "size": 1539,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_historical_reference_catalog.py",
+      "type": "blob",
+      "size": 591,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_language.py",
+      "type": "blob",
+      "size": 923,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_llama_ttf_provider.py",
+      "type": "blob",
+      "size": 4122,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_memory.py",
+      "type": "blob",
+      "size": 901,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_modes.py",
+      "type": "blob",
+      "size": 648,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_music.py",
+      "type": "blob",
+      "size": 11878,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_musicnn_events.py",
+      "type": "blob",
+      "size": 3079,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_neural.py",
+      "type": "blob",
+      "size": 1222,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_offline_cpp_provider.py",
+      "type": "blob",
+      "size": 2067,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_project_cortex_acceptance.py",
+      "type": "blob",
+      "size": 6203,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_quantize.py",
+      "type": "blob",
+      "size": 3567,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_scan_models.py",
+      "type": "blob",
+      "size": 1569,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_security_boundaries.py",
+      "type": "blob",
+      "size": 2717,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_sensory_events.py",
+      "type": "blob",
+      "size": 2628,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_temporal_alignment.py",
+      "type": "blob",
+      "size": 3042,
+      "mode": "100644"
+    }
+  ]
+}
