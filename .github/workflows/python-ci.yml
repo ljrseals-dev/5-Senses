@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/symbolic-music-learning"]
+    branches: [main, "feat/symbolic-music-learning", "apple-cider/5-senses-autonomous-build"]
 
 permissions:
   contents: read
