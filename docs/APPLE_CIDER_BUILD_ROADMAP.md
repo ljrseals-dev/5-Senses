@@ -84,7 +84,7 @@ Run the actual repository test and lint commands in a reproducible environment. 
 - Target main HEAD inspected: `e2310cffcdaa5bc9556fc694a02c1570f35d12c2`.
 - Target working branch created from that exact SHA and rechecked at the same SHA before this inventory commit.
 - Inventory commit: see branch history; no source implementation files have been changed in 5-Senses by this initial inventory.
-- Baseline tests/lint on the untouched target baseline in this active session: NOT RUN. The target branch CI workflows were enabled for this working branch; run `49643808898` is in progress on commit `ddf9602bcdf5e794bf7045e58906826f283d2600` (Python 3.10-3.12 matrix). This is a branch CI run, not a baseline run.
+- Baseline tests/lint on the untouched target baseline in this active session: NOT RUN. Fresh working-branch CI completed successfully on commit `91255ac7d165cc4ce10ba015c78a2fc028b367e1`: Python CI run `49643816733` and regression/lint run `49643816759`; each matrix covered Python 3.10, 3.11 and 3.12. Logs show `216 passed` on each Python version. Python CI also compiled the package, smoke-tested CLI entry points, built and installed wheel/sdist artifacts, passed Ruff and mypy; the changed-Python-file lint workflow found no changed `.py` files.
 - Apple Cider orchestration feature branch CI: run `49643554136` passed on commit `1c4899c2fb398d17667d6373bee0df6648815bad`; `compileall` passed and pytest reported `29 passed in 0.63s` on Python 3.11 and 3.12.
 - Historical main CI runs previously observed: `49233411031`, `49233411034`; they are not fresh working-branch results.
 - No specialist work order has been dispatched or independently verified yet.
